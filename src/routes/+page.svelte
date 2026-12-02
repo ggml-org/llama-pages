@@ -196,7 +196,7 @@
 	// page never shows the wrong one. The shell script is also Linux's
 	// stand-in for the download buttons in the hero.
 	const BREW_COMMAND = 'brew install --cask llama-app';
-	const WINGET_COMMAND = 'winget install HuggingFaceInc.LlamaApp';
+	const WINGET_COMMAND = 'winget install 9PPPSM6Q21Q6 --source msstore';
 	const SH_INSTALL = 'curl -LsSf https://llama.app/install.sh | sh';
 	const CLI_INSTALL = [
 		{ command: SH_INSTALL, os: 'mac linux other' },
@@ -290,9 +290,10 @@
 	     for their computer. Linux has no app yet and gets the CLI instead
 	     (see the hero). The Mac button opens its download page, which starts
 	     the download and shows the setup steps (see routes/download); the
-	     Windows app comes from the Microsoft Store, whose badge opens the
-	     listing in full store mode. The Store listing carries the Windows 11
-	     requirement the old button had to name itself. -->
+	     Windows app comes from the Microsoft Store, whose badge downloads the
+	     portable installer on Windows and opens the listing elsewhere. The
+	     reassurances line names the Windows 11 requirement the old button
+	     carried. -->
 	{#snippet downloadButtons()}
 		<Button data-os-only="mac other" href={resolve('/download/[os]', { os: 'mac' })} size="xl">
 			<!-- eslint-disable-next-line svelte/no-at-html-tags -->
@@ -598,7 +599,7 @@
 		<!-- Hidden on Linux: there's no app to download or view the source of,
 		     so the CLI install below stands in for the whole row. -->
 		<div data-os-only="mac windows other" class="flex flex-col items-center gap-3">
-			<div class="flex flex-col items-center gap-3 sm:flex-row">
+			<div class="flex flex-col flex-wrap items-center gap-3 sm:flex-row">
 				{@render downloadButtons()}
 
 				<!-- The second button is the intro video: it shows what the app is
@@ -638,9 +639,10 @@
 		     that implies privacy without claiming it. (Downloading models
 		     still needs the internet; chat and the API don't.) The size is
 		     the Mac app's, so it's left out elsewhere. (Windows' requirement
-		     is on its button; see downloadButtons.) -->
+		     is in the reassurances line.) -->
 		<p class="-mt-3 text-sm text-muted-foreground">
 			<span data-os-only="mac">1 MB download ·</span>
+			<span data-os-only="windows">Windows 11 ·</span>
 			Free · Open source · Works offline
 		</p>
 
@@ -1578,7 +1580,7 @@
 		     (or Winget), so the lead-in doesn't need to. A div rather than a
 		     <p>, since the chip is one. -->
 		<div data-os-only="mac windows other" class="flex flex-col items-center gap-3">
-			<div class="flex flex-col items-center gap-3 sm:flex-row">
+			<div class="flex flex-col flex-wrap items-center gap-3 sm:flex-row">
 				{@render downloadButtons()}
 			</div>
 			{@render wingetCommand()}

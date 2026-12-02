@@ -80,11 +80,11 @@
 
 <style>
 	/* The badge's large image is 104px tall by default; 56px matches the
-	   site's size="xl" buttons (h-14). The width reserves the image's space
-	   before the script loads, so the row doesn't shift. */
+	   site's size="xl" buttons (h-14). The width follows the artwork, since
+	   localized badges are wider than English's 161×44 (German is 183×44);
+	   the fallback image reserves that space before the script loads. */
 	ms-store-badge {
 		display: inline-block;
-		width: 205px;
 		height: 56px;
 	}
 
