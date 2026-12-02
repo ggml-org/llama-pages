@@ -196,7 +196,6 @@
 	// page never shows the wrong one. The shell script is also Linux's
 	// stand-in for the download buttons in the hero.
 	const BREW_COMMAND = 'brew install --cask llama-app';
-	const WINGET_COMMAND = 'winget install 9PPPSM6Q21Q6 --source msstore';
 	const SH_INSTALL = 'curl -LsSf https://llama.app/install.sh | sh';
 	const CLI_INSTALL = [
 		{ command: SH_INSTALL, os: 'mac linux other' },
@@ -341,9 +340,9 @@
 	     a clipped command hides its end (`| sh`), and the copy button is
 	     there for copying it right. `min-h-10` is a minimum rather than a
 	     height, so a wrapped command still grows. `compact` is for a command
-	     that's an aside in small print (Homebrew and Winget, under the
-	     download buttons): the same chip, only tighter, so it doesn't read
-	     as a second option beside the buttons. -->
+	     that's an aside in small print (Homebrew, under the download
+	     buttons): the same chip, only tighter, so it doesn't read as a
+	     second option beside the buttons. -->
 	{#snippet command(text: string, compact = false)}
 		<div
 			class="flex min-w-0 items-center gap-1 rounded-lg bg-foreground/6 text-[13px] {compact
@@ -368,19 +367,6 @@
 				iconClass="size-3.5"
 				class="shrink-0 rounded-md text-muted-foreground {compact ? 'p-1' : 'p-1.5'}"
 			/>
-		</div>
-	{/snippet}
-
-	<!-- The Windows app's command-line alternative to the Store badge, in the
-	     same compact chip as Homebrew's: an aside under the button, not a
-	     second option beside it. -->
-	{#snippet wingetCommand()}
-		<div
-			data-os-only="windows"
-			class="flex flex-wrap items-center justify-center gap-2 text-sm text-muted-foreground"
-		>
-			<span class="max-sm:hidden">or</span>
-			{@render command(WINGET_COMMAND, true)}
 		</div>
 	{/snippet}
 
@@ -598,11 +584,13 @@
 
 		<!-- Hidden on Linux: there's no app to download or view the source of,
 		     so the CLI install below stands in for the whole row. -->
-		<div data-os-only="mac windows other" class="flex flex-col items-center gap-3">
-			<div class="flex flex-col flex-wrap items-center gap-3 sm:flex-row">
-				{@render downloadButtons()}
+		<div
+			data-os-only="mac windows other"
+			class="flex flex-col flex-wrap items-center gap-3 sm:flex-row"
+		>
+			{@render downloadButtons()}
 
-				<!-- The second button is the intro video: it shows what the app is
+			<!-- The second button is the intro video: it shows what the app is
 			     and how it works in under a minute, which the text and pictures
 			     can only describe. It replaced "View on GitHub" -- the repo is
 			     still a click away in the header, with its star count, and
@@ -610,25 +598,22 @@
 			     Windows keeps the GitHub button (the Windows app's repo) until
 			     there's a Windows video: its app doesn't have everything the
 			     video shows yet. Linux gets neither: there's no Linux app. -->
-				<IntroVideoButton os="mac other" />
-				<Button
-					data-os-only="windows"
-					href={WINDOWS_REPO_URL}
-					target="_blank"
-					rel="noreferrer"
-					size="xl"
-					variant="outline"
-				>
-					View on GitHub
-					<ArrowUpRight class="size-5" />
-				</Button>
-			</div>
-			{@render wingetCommand()}
+			<IntroVideoButton os="mac other" />
+			<Button
+				data-os-only="windows"
+				href={WINDOWS_REPO_URL}
+				target="_blank"
+				rel="noreferrer"
+				size="xl"
+				variant="outline"
+			>
+				View on GitHub
+				<ArrowUpRight class="size-5" />
+			</Button>
 		</div>
 
-		<!-- The reassurances sit under the buttons, where the "should I
-		     click this?" doubts arise: size, cost, source, and privacy. (On
-		     Windows the Winget line is between them.) Size leads
+		<!-- The reassurances sit right under the buttons, where the "should I
+		     click this?" doubts arise: size, cost, source, and privacy. Size leads
 		     because it annotates the Download button directly above it. The
 		     rest used to end the subline as a sentence; as a list they scan
 		     faster and leave the subline to say what Llama is. "Nothing to
@@ -1570,20 +1555,18 @@
 			<p class="text-lg leading-relaxed text-pretty">Free, open source, and yours to keep.</p>
 		</div>
 
-		<!-- The hero's buttons, at the hero's size. Homebrew and Winget are
-		     small print with the compact command chip rather than a full one,
-		     so they read as asides to the button rather than second options
-		     beside it. The chip also keeps the lead-in "or" from reading as
-		     the command's first word -- as plain text in the same gray, it
-		     did. A lowercase "or" with no colon continues the button
-		     ("Download for Mac, or ..."); the command itself says Homebrew
-		     (or Winget), so the lead-in doesn't need to. A div rather than a
-		     <p>, since the chip is one. -->
+		<!-- The hero's buttons, at the hero's size. Homebrew is small print
+		     with the compact command chip rather than a full one, so it reads
+		     as an aside to the button rather than a second option beside it.
+		     The chip also keeps the lead-in "or" from reading as the
+		     command's first word -- as plain text in the same gray, it did. A
+		     lowercase "or" with no colon continues the button ("Download for
+		     Mac, or ..."); the command itself says Homebrew, so the lead-in
+		     doesn't need to. A div rather than a <p>, since the chip is one. -->
 		<div data-os-only="mac windows other" class="flex flex-col items-center gap-3">
 			<div class="flex flex-col flex-wrap items-center gap-3 sm:flex-row">
 				{@render downloadButtons()}
 			</div>
-			{@render wingetCommand()}
 			<div
 				data-os-only="mac"
 				class="flex flex-wrap items-center justify-center gap-2 text-sm text-muted-foreground"
