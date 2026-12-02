@@ -58,9 +58,15 @@
 	import { resolve } from '$app/paths';
 	import appleIcon from '$lib/assets/apple-icon.svg?raw';
 	import { logoFor } from '$lib/assets/logos';
-	import windowsIcon from '$lib/assets/windows-icon.svg?raw';
 	import { families, minMemGB, slugify } from '$lib/catalog';
-	import { CopyButton, IntroVideoButton, Logo, MacStatusIcon, SfSymbol } from '$lib/components/app';
+	import {
+		CopyButton,
+		IntroVideoButton,
+		Logo,
+		MacStatusIcon,
+		MicrosoftStoreBadge,
+		SfSymbol
+	} from '$lib/components/app';
 	import { Button } from '$lib/components/ui/button';
 	import { SITE_DESCRIPTION, SITE_TITLE, WINDOWS_REPO_URL } from '$lib/constants';
 	import Prism from '$lib/prism';
@@ -281,27 +287,20 @@
 	<!-- The download buttons, one per app, each shown on its own OS. Phones
 	     and unrecognized systems get both, so visitors learn what there is
 	     for their computer. Linux has no app yet and gets the CLI instead
-	     (see the hero). Each button opens its OS's download page, which
-	     starts the download and shows the setup steps (see
-	     routes/download). The Windows button names Windows 11 because the
-	     app doesn't install on Windows 10: on the button, the requirement
-	     can't be skimmed past, and it goes wherever the button goes (the
-	     closing call to action, and the "other" visitors who get both). -->
+	     (see the hero). The Mac button opens its download page, which starts
+	     the download and shows the setup steps (see routes/download); the
+	     Windows app comes from the Microsoft Store, whose badge opens the
+	     listing in full store mode. The Store listing carries the Windows 11
+	     requirement the old button had to name itself. -->
 	{#snippet downloadButtons()}
-		<Button data-os-only="mac other" href={resolve('/download/[os]', { os: 'mac' })} size="lg">
+		<Button data-os-only="mac other" href={resolve('/download/[os]', { os: 'mac' })} size="xl">
 			<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 			<span class="mb-0.5">{@html appleIcon}</span>
 			Download for Mac
 		</Button>
-		<Button
-			data-os-only="windows other"
-			href={resolve('/download/[os]', { os: 'windows' })}
-			size="lg"
-		>
-			<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-			{@html windowsIcon}
-			Download for Windows 11
-		</Button>
+		<div data-os-only="windows other" class="flex">
+			<MicrosoftStoreBadge />
+		</div>
 	{/snippet}
 
 	<!-- A numbered marker, shared by the menu and the callouts so the two
@@ -601,11 +600,11 @@
 				href={WINDOWS_REPO_URL}
 				target="_blank"
 				rel="noreferrer"
-				size="lg"
+				size="xl"
 				variant="outline"
 			>
 				View on GitHub
-				<ArrowUpRight class="size-4" />
+				<ArrowUpRight class="size-5" />
 			</Button>
 		</div>
 
