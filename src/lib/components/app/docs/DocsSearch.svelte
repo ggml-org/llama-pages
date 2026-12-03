@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { CornerDownLeft, Search } from '@lucide/svelte';
+	import { SearchDialog } from '@ggml-org/llama-ui';
+	import { CornerDownLeft, FileText, Hash } from '@lucide/svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { searchState } from '$lib/docs/search.svelte';
@@ -23,8 +24,7 @@
 		fragment: { text: string; match: boolean }[];
 	}
 
-	let dialog = $state<HTMLDialogElement>();
-	let input = $state<HTMLInputElement>();
+	let input = $state<HTMLInputElement | null>(null);
 	let query = $state('');
 	let active = $state(0);
 
@@ -95,18 +95,11 @@
 		active = 0;
 	});
 
+	// Each opening starts from an empty query; the index loads on the first.
 	$effect(() => {
-		if (!dialog) {
-			return;
-		}
-
-		if (searchState.open && !dialog.open) {
+		if (searchState.open) {
 			query = '';
-			dialog.showModal();
 			ensureIndex();
-			input?.focus();
-		} else if (!searchState.open && dialog.open) {
-			dialog.close();
 		}
 	});
 
@@ -141,96 +134,68 @@
 		// eslint-disable-next-line svelte/no-navigation-without-resolve -- resolve() can't express the #anchor fragment
 		goto(resolve('/docs/[...page]', { page: result.page }) + result.hash);
 	}
-
-	function onDialogClick(event: MouseEvent) {
-		// Clicks on the backdrop land on the <dialog> element itself.
-		if (event.target === dialog) {
-			searchState.open = false;
-		}
-	}
 </script>
 
 <svelte:window onkeydown={onWindowKeydown} />
 
-<dialog
-	bind:this={dialog}
-	onclose={() => (searchState.open = false)}
-	onclick={onDialogClick}
-	class="mx-auto mt-[12vh] w-full max-w-lg rounded-xl border border-border bg-background p-0 text-foreground shadow-2xl backdrop:bg-black/40 backdrop:backdrop-blur-xs"
+<SearchDialog
+	bind:inputRef={input}
+	bind:open={searchState.open}
+	bind:query
+	activeDescendant={results[active]?.id}
+	emptyMessage={query.trim() ? 'No results found' : 'Search pages and sections'}
+	expanded={results.length > 0}
+	inputLabel="Search docs"
+	isEmpty={results.length === 0}
+	listboxId="docs-search-results"
+	onKeydown={onInputKeydown}
+	placeholder="Search docs"
+	title="Search docs"
 >
-	<div class="flex flex-col">
-		<div class="flex items-center gap-2 border-b border-border px-4">
-			<Search class="size-4 shrink-0 text-foreground/40" />
-			<input
-				bind:this={input}
-				bind:value={query}
-				onkeydown={onInputKeydown}
-				type="text"
-				placeholder="Search docs…"
-				aria-label="Search docs"
-				role="combobox"
-				aria-expanded={results.length > 0}
-				aria-controls="docs-search-results"
-				aria-activedescendant={results[active]?.id}
-				class="w-full bg-transparent py-3.5 text-sm outline-none placeholder:text-foreground/40"
-			/>
-			<kbd
-				class="rounded border border-border px-1.5 py-0.5 font-mono text-[10px] text-foreground/40"
-			>
-				esc
-			</kbd>
-		</div>
+	{#each results as result, i (result.id)}
+		{@const Icon = result.heading ? Hash : FileText}
+		<!-- resolve() can't express the #anchor fragment: -->
+		<!-- eslint-disable svelte/no-navigation-without-resolve -->
+		<a
+			id={result.id}
+			role="option"
+			aria-selected={i === active}
+			href={resolve('/docs/[...page]', { page: result.page }) + result.hash}
+			onclick={() => (searchState.open = false)}
+			onpointerenter={() => (active = i)}
+			class="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-body-sm transition-colors max-md:rounded-xl max-md:py-3 max-md:text-body {i ===
+			active
+				? 'bg-accent text-accent-foreground'
+				: ''}"
+		>
+			<Icon class="size-icon-md shrink-0 text-muted-foreground" />
 
-		<div id="docs-search-results" role="listbox" class="max-h-80 overflow-y-auto p-2">
-			{#if query.trim() && results.length === 0}
-				<p class="px-2 py-6 text-center text-sm text-foreground/50">
-					No results for “{query.trim()}”
-				</p>
+			<span class="flex min-w-0 flex-1 flex-col">
+				<span class="truncate">{result.heading || result.title}</span>
+
+				<span class="truncate text-caption text-muted-foreground">
+					{#each result.fragment as part, j (j)}
+						{#if part.match}
+							<mark class="bg-transparent font-medium text-(--art-cinder)">{part.text}</mark>
+						{:else}
+							{part.text}
+						{/if}
+					{/each}
+				</span>
+			</span>
+
+			{#if result.heading}
+				<span class="max-w-2/5 shrink-0 truncate text-caption text-muted-foreground">
+					{result.title}
+				</span>
 			{/if}
 
-			{#each results as result, i (result.id)}
-				<!-- resolve() can't express the #anchor fragment: -->
-				<!-- eslint-disable svelte/no-navigation-without-resolve -->
-				<a
-					id={result.id}
-					role="option"
-					aria-selected={i === active}
-					href={resolve('/docs/[...page]', { page: result.page }) + result.hash}
-					onclick={() => (searchState.open = false)}
-					onpointerenter={() => (active = i)}
-					class="flex flex-col gap-0.5 rounded-md px-3 py-2 {i === active
-						? 'bg-sidebar-accent text-sidebar-accent-foreground'
-						: ''}"
-				>
-					<span class="flex items-center gap-1.5 text-sm font-medium">
-						{result.title}
-						{#if result.heading}
-							<span class="text-foreground/40">›</span>
-							{result.heading}
-						{/if}
-						{#if i === active}
-							<CornerDownLeft class="ml-auto size-3.5 shrink-0 text-foreground/30" />
-						{/if}
-					</span>
-					<span class="truncate text-xs text-foreground/50">
-						{#each result.fragment as part, j (j)}
-							{#if part.match}
-								<mark class="rounded-xs bg-transparent font-medium text-accent">{part.text}</mark>
-							{:else}
-								{part.text}
-							{/if}
-						{/each}
-					</span>
-				</a>
-				<!-- eslint-enable svelte/no-navigation-without-resolve -->
-			{/each}
-		</div>
-
-		<div
-			class="flex items-center gap-3 border-t border-border px-4 py-2 text-xs text-foreground/40"
-		>
-			<span><kbd class="font-mono">↑↓</kbd> navigate</span>
-			<span><kbd class="font-mono">↵</kbd> open</span>
-		</div>
-	</div>
-</dialog>
+			<CornerDownLeft
+				class="size-icon-sm shrink-0 text-muted-foreground max-md:hidden {i === active
+					? 'opacity-100'
+					: 'opacity-0'}"
+			/>
+		</a>
+		<!-- eslint-enable svelte/no-navigation-without-resolve -->
+	{/each}
+</SearchDialog>

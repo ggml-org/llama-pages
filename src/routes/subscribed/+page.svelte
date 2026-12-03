@@ -1,7 +1,7 @@
 <script lang="ts">
+	import { Button } from '@ggml-org/llama-ui';
 	import { Check } from '@lucide/svelte';
 	import { resolve } from '$app/paths';
-	import { Button } from '$lib/components/ui/button';
 </script>
 
 <svelte:head>

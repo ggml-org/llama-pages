@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Button, ButtonGroup, buttonVariants, cn, DropdownMenu } from '@ggml-org/llama-ui';
 	import { Check, ChevronDown, Copy, FileText } from '@lucide/svelte';
 	import { resolve } from '$app/paths';
 	import type { Pathname } from '$app/types';
@@ -18,7 +19,6 @@
 
 	let open = $state(false);
 	let copied = $state(false);
-	let container = $state<HTMLElement>();
 	let markdown = $state('');
 
 	// The header's connection (see LlamaConnection), rather than a check of
@@ -52,14 +52,11 @@
 		open = false;
 	}
 
-	async function toggleMenu() {
-		open = !open;
-
-		if (!open) {
-			return;
+	// The prompt for Open in Llama, read when the menu opens.
+	async function loadMarkdown(isOpen: boolean) {
+		if (isOpen) {
+			markdown = (await fetchMarkdown()).slice(0, LLAMA_PROMPT_MAX_CHARS);
 		}
-
-		markdown = (await fetchMarkdown()).slice(0, LLAMA_PROMPT_MAX_CHARS);
 	}
 
 	/**
@@ -81,91 +78,78 @@
 			event.stopPropagation();
 		}
 	}
-
-	function onWindowClick(event: MouseEvent) {
-		if (open && container && !container.contains(event.target as Node)) {
-			open = false;
-		}
-	}
 </script>
 
-<svelte:window onclick={onWindowClick} />
+<!-- A split button, like Llama Chat's tool permission card. -->
+<DropdownMenu.Root bind:open onOpenChange={loadMarkdown}>
+	<ButtonGroup.Root>
+		<Button onclick={copyMarkdown} size="sm" variant="outline">
+			{#if copied}
+				<Check class="text-fg-success" />
+			{:else}
+				<Copy />
+			{/if}
+			Copy page
+		</Button>
 
-<div bind:this={container} class="relative inline-flex text-sm">
-	<button
-		type="button"
-		onclick={copyMarkdown}
-		class="inline-flex cursor-pointer items-center gap-1.5 rounded-l-md border border-border px-2.5 py-1.5"
-	>
-		{#if copied}
-			<Check class="size-3.5 text-green-500" />
-		{:else}
-			<Copy class="size-3.5" />
-		{/if}
-		Copy page
-	</button>
+		<ButtonGroup.Separator />
 
-	<button
-		type="button"
-		onclick={toggleMenu}
-		aria-label="More page actions"
-		aria-expanded={open}
-		class="inline-flex cursor-pointer items-center rounded-r-md border border-l-0 border-border px-1.5 py-1.5"
-	>
-		<ChevronDown class="size-3.5 transition-transform {open ? 'rotate-180' : ''}" />
-	</button>
-
-	{#if open}
-		<div
-			class="absolute top-full right-0 z-50 mt-1 flex w-56 flex-col rounded-md border border-border bg-background p-1 shadow-md"
+		<DropdownMenu.Trigger
+			aria-label="More page actions"
+			class={cn(
+				buttonVariants({ size: 'sm', variant: 'outline' }),
+				'inline-flex cursor-pointer items-center !px-2'
+			)}
 		>
-			<button
-				type="button"
-				onclick={copyMarkdown}
-				class="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-left"
-			>
-				<Copy class="size-3.5 shrink-0" />
-				Copy page as Markdown
-			</button>
+			<ChevronDown class="size-icon-sm" />
+		</DropdownMenu.Trigger>
+	</ButtonGroup.Root>
 
-			<a
-				href={resolve(mdPath)}
-				target="_blank"
-				rel="noopener"
-				onclick={() => (open = false)}
-				class="flex items-center gap-2 rounded px-2 py-1.5"
-			>
-				<FileText class="size-3.5 shrink-0" />
-				View as Markdown
-			</a>
+	<DropdownMenu.Content align="end" class="w-60">
+		<DropdownMenu.Item onclick={copyMarkdown}>
+			<Copy />
+			Copy page as Markdown
+		</DropdownMenu.Item>
 
-			<a
-				href={llamaHref}
-				target="_blank"
-				rel="noopener external"
-				onclick={openInLlama}
-				class="flex min-w-0 items-center gap-2 rounded px-2 py-1.5"
-			>
-				<span class="flex size-3.5 shrink-0 items-center justify-center">
-					<Logo --logo-height="0.875rem" --logo-gap="0" />
-				</span>
-				Open in Llama
-				<span class="ml-auto truncate text-xs text-foreground/40">
-					{llamaServerLabel(llamaBase)}
-				</span>
-				<!-- The header pill's dot, so both read the same: hollow until
-				     connected, green once it is, orange when it can't reach. -->
-				<span
-					class="size-1.5 shrink-0 rounded-full {llamaStatus === 'off'
-						? 'border border-muted-foreground'
-						: llamaStatus === 'checking'
-							? 'animate-pulse bg-muted-foreground'
-							: llamaStatus === 'ready'
-								? 'bg-green-500'
-								: 'bg-orange-400'}"
-					title={`${LLAMA_STATUS_TITLE[llamaStatus]} at ${llamaBase}`}
-				></span>
-			</a>
-		</div>
-	{/if}
-</div>
+		<DropdownMenu.Item>
+			{#snippet child({ props })}
+				<a {...props} href={resolve(mdPath)} target="_blank" rel="noopener">
+					<FileText />
+					View as Markdown
+				</a>
+			{/snippet}
+		</DropdownMenu.Item>
+
+		<DropdownMenu.Item>
+			{#snippet child({ props })}
+				<a
+					{...props}
+					href={llamaHref}
+					target="_blank"
+					rel="noopener external"
+					onclick={openInLlama}
+				>
+					<span class="flex size-icon-md shrink-0 items-center justify-center">
+						<Logo --logo-height="0.875rem" --logo-gap="0" />
+					</span>
+					Open in Llama
+					<span class="ml-auto truncate text-caption text-muted-foreground">
+						{llamaServerLabel(llamaBase)}
+					</span>
+					<!-- The header pill's dot, so both read the same: hollow until
+					     connected, green once it is, orange when it can't reach. -->
+					<span
+						class="size-1.5 shrink-0 rounded-full {llamaStatus === 'off'
+							? 'border border-muted-foreground'
+							: llamaStatus === 'checking'
+								? 'animate-pulse bg-muted-foreground'
+								: llamaStatus === 'ready'
+									? 'bg-green-500'
+									: 'bg-orange-400'}"
+						title={`${LLAMA_STATUS_TITLE[llamaStatus]} at ${llamaBase}`}
+					></span>
+				</a>
+			{/snippet}
+		</DropdownMenu.Item>
+	</DropdownMenu.Content>
+</DropdownMenu.Root>
