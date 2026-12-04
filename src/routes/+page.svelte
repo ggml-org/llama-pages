@@ -58,9 +58,15 @@
 	import { resolve } from '$app/paths';
 	import appleIcon from '$lib/assets/apple-icon.svg?raw';
 	import { logoFor } from '$lib/assets/logos';
-	import windowsIcon from '$lib/assets/windows-icon.svg?raw';
 	import { families, minMemGB, slugify } from '$lib/catalog';
-	import { CopyButton, IntroVideoButton, Logo, MacStatusIcon, SfSymbol } from '$lib/components/app';
+	import {
+		CopyButton,
+		IntroVideoButton,
+		Logo,
+		MacStatusIcon,
+		MicrosoftStoreBadge,
+		SfSymbol
+	} from '$lib/components/app';
 	import { Button } from '$lib/components/ui/button';
 	import { SITE_DESCRIPTION, SITE_TITLE, WINDOWS_REPO_URL } from '$lib/constants';
 	import Prism from '$lib/prism';
@@ -281,27 +287,19 @@
 	<!-- The download buttons, one per app, each shown on its own OS. Phones
 	     and unrecognized systems get both, so visitors learn what there is
 	     for their computer. Linux has no app yet and gets the CLI instead
-	     (see the hero). Each button opens its OS's download page, which
-	     starts the download and shows the setup steps (see
-	     routes/download). The Windows button names Windows 11 because the
-	     app doesn't install on Windows 10: on the button, the requirement
-	     can't be skimmed past, and it goes wherever the button goes (the
-	     closing call to action, and the "other" visitors who get both). -->
+	     (see the hero). The Mac button opens its download page, which starts
+	     the download and shows the setup steps (see routes/download); the
+	     Windows app comes from the Microsoft Store, whose badge downloads the
+	     Store's small installer (an .exe) on Windows and opens the listing
+	     elsewhere. The badge can't say Windows 11, so the reassurances line
+	     below does. -->
 	{#snippet downloadButtons()}
 		<Button data-os-only="mac other" href={resolve('/download/[os]', { os: 'mac' })} size="lg">
 			<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 			<span class="mb-0.5">{@html appleIcon}</span>
 			Download for Mac
 		</Button>
-		<Button
-			data-os-only="windows other"
-			href={resolve('/download/[os]', { os: 'windows' })}
-			size="lg"
-		>
-			<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-			{@html windowsIcon}
-			Download for Windows 11
-		</Button>
+		<MicrosoftStoreBadge os="windows other" />
 	{/snippet}
 
 	<!-- A numbered marker, shared by the menu and the callouts so the two
@@ -620,10 +618,12 @@
 		     source" reads as a private repo or beta, and "offline" is a fact
 		     that implies privacy without claiming it. (Downloading models
 		     still needs the internet; chat and the API don't.) The size is
-		     the Mac app's, so it's left out elsewhere. (Windows' requirement
-		     is on its button; see downloadButtons.) -->
+		     the Mac app's, so it's left out elsewhere. Windows 11 is named
+		     here because the Store badge can't carry it (the app doesn't
+		     install on Windows 10). -->
 		<p class="-mt-3 text-sm text-muted-foreground">
 			<span data-os-only="mac">1 MB download ·</span>
+			<span data-os-only="windows">Windows 11 ·</span>
 			Free · Open source · Works offline
 		</p>
 

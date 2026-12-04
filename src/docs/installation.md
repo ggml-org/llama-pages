@@ -7,7 +7,7 @@ You can easily install llama.cpp on your machine:
 
 ## Llama app (recommended)
 
-Download the app for [Mac](https://llama.app/download/mac) or [Windows 11](https://llama.app/download/windows). It lives in the menu bar on Mac and in the system tray on Windows.
+Download the app for [Mac](https://llama.app/download/mac) or [Windows 11](https://apps.microsoft.com/detail/9PPPSM6Q21Q6?mode=direct) (from the Microsoft Store). It lives in the menu bar on Mac and in the system tray on Windows.
 
 The app also sets up the `llama` command line for you, so you can use `llama cli`, `llama serve` and other tools from a terminal.
 

@@ -1,4 +1,5 @@
 export { default as IntroVideoButton } from './content/IntroVideoButton.svelte';
+export { default as MicrosoftStoreBadge } from './content/MicrosoftStoreBadge.svelte';
 export { default as NewsletterSignup } from './content/NewsletterSignup.svelte';
 export { default as DocsCodeCopyButton } from './docs/DocsCodeCopyButton.svelte';
 export { default as DocsCopyPage } from './docs/DocsCopyPage.svelte';
