@@ -115,8 +115,8 @@
 	}
 </script>
 
-<Button data-os-only={os} onclick={show} size="xl" variant="outline">
-	<Play class="size-5" />
+<Button data-os-only={os} onclick={show} size="lg" variant="outline">
+	<Play class="size-4" />
 	Watch the intro
 	<span class="text-muted-foreground tabular-nums">{DURATION}</span>
 </Button>

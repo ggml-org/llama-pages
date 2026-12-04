@@ -290,18 +290,16 @@
 	     (see the hero). The Mac button opens its download page, which starts
 	     the download and shows the setup steps (see routes/download); the
 	     Windows app comes from the Microsoft Store, whose badge downloads the
-	     portable installer on Windows and opens the listing elsewhere. The
-	     reassurances line names the Windows 11 requirement the old button
-	     carried. -->
+	     Store's small installer (an .exe) on Windows and opens the listing
+	     elsewhere. The badge can't say Windows 11, so the reassurances line
+	     below does. -->
 	{#snippet downloadButtons()}
-		<Button data-os-only="mac other" href={resolve('/download/[os]', { os: 'mac' })} size="xl">
+		<Button data-os-only="mac other" href={resolve('/download/[os]', { os: 'mac' })} size="lg">
 			<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 			<span class="mb-0.5">{@html appleIcon}</span>
 			Download for Mac
 		</Button>
-		<div data-os-only="windows other" class="flex">
-			<MicrosoftStoreBadge />
-		</div>
+		<MicrosoftStoreBadge os="windows other" />
 	{/snippet}
 
 	<!-- A numbered marker, shared by the menu and the callouts so the two
@@ -584,10 +582,7 @@
 
 		<!-- Hidden on Linux: there's no app to download or view the source of,
 		     so the CLI install below stands in for the whole row. -->
-		<div
-			data-os-only="mac windows other"
-			class="flex flex-col flex-wrap items-center gap-3 sm:flex-row"
-		>
+		<div data-os-only="mac windows other" class="flex flex-col items-center gap-3 sm:flex-row">
 			{@render downloadButtons()}
 
 			<!-- The second button is the intro video: it shows what the app is
@@ -604,11 +599,11 @@
 				href={WINDOWS_REPO_URL}
 				target="_blank"
 				rel="noreferrer"
-				size="xl"
+				size="lg"
 				variant="outline"
 			>
 				View on GitHub
-				<ArrowUpRight class="size-5" />
+				<ArrowUpRight class="size-4" />
 			</Button>
 		</div>
 
@@ -623,8 +618,9 @@
 		     source" reads as a private repo or beta, and "offline" is a fact
 		     that implies privacy without claiming it. (Downloading models
 		     still needs the internet; chat and the API don't.) The size is
-		     the Mac app's, so it's left out elsewhere. (Windows' requirement
-		     is in the reassurances line.) -->
+		     the Mac app's, so it's left out elsewhere. Windows 11 is named
+		     here because the Store badge can't carry it (the app doesn't
+		     install on Windows 10). -->
 		<p class="-mt-3 text-sm text-muted-foreground">
 			<span data-os-only="mac">1 MB download ·</span>
 			<span data-os-only="windows">Windows 11 ·</span>
@@ -1564,7 +1560,7 @@
 		     Mac, or ..."); the command itself says Homebrew, so the lead-in
 		     doesn't need to. A div rather than a <p>, since the chip is one. -->
 		<div data-os-only="mac windows other" class="flex flex-col items-center gap-3">
-			<div class="flex flex-col flex-wrap items-center gap-3 sm:flex-row">
+			<div class="flex flex-col items-center gap-3 sm:flex-row">
 				{@render downloadButtons()}
 			</div>
 			<div
