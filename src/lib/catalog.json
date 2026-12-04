@@ -1071,6 +1071,48 @@
 		]
 	},
 	{
+		"name": "Qwen 4",
+		"brand": "Qwen",
+		"description": "Alibaba Qwen's best-in-class **multimodal model for coding agents**, supporting 1M context window and adjustable reasoning.",
+		"details": "Qwen 4 is the latest bleeding-edge model from Alibaba Qwen for local coding agents.",
+		"released": "2026-12",
+		"license": "Apache 2.0",
+		"featured": true,
+		"sizes": [
+			{
+				"name": "Qwen 4 35B-A3B",
+				"params": "35B-A3B",
+				"vision": true,
+				"builds": [
+					{
+						"quant": "Q8_0",
+						"size": "59.4 GB",
+						"sizeBytes": 59402710432,
+						"memBytes": 37642223008,
+						"repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+						"minEngine": "b12970"
+					},
+					{
+						"quant": "Q6_K",
+						"size": "51.0 GB",
+						"sizeBytes": 51009596832,
+						"memBytes": 29249109408,
+						"repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+						"minEngine": "b12970"
+					},
+					{
+						"quant": "Q4_K_M",
+						"size": "36.0 GB",
+						"sizeBytes": 36007915136,
+						"memBytes": 21927599744,
+						"repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+						"minEngine": "b12970"
+					}
+				]
+			}
+		]
+	},
+	{
 		"name": "EmbeddingGemma 2",
 		"brand": "Gemma",
 		"description": "Google's multimodal embedding model. Maps text, images, audio, and code into one shared vector space for search and retrieval.",
