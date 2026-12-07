@@ -3,6 +3,7 @@ node_modules
 # Output
 .output
 /static/docs
+/static/og
 .vercel
 .netlify
 .wrangler

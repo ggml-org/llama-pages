@@ -73,6 +73,9 @@
 
 <svelte:head>
 	<title>{data.title} — llama.app</title>
+	{#if data.description}
+		<meta name="description" content={data.description} />
+	{/if}
 	<link rel="canonical" href="{SITE_URL}/docs/{data.local}" />
 	<link rel="alternate" type="text/markdown" href={mdPath} />
 </svelte:head>

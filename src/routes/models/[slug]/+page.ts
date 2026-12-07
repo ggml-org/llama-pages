@@ -1,6 +1,7 @@
 import type { EntryGenerator, PageLoad } from './$types';
 import { error, redirect } from '@sveltejs/kit';
 import { familyBySlug } from '$lib/catalog';
+import { describeMarkdown } from '$lib/utils/describe';
 
 // Slugs of families that were renamed, mapped to their current slug, so old
 // links keep working. Slugs come from family names, so a rename moves the
@@ -34,5 +35,13 @@ export const load: PageLoad = ({ params }) => {
 		error(404, 'Family not found');
 	}
 
-	return { family };
+	return {
+		family,
+		// share preview, read by SeoMetadata in the root layout
+		seo: {
+			description: describeMarkdown(family.description),
+			image: `/og/models/${params.slug}.png`,
+			title: `${family.name} · Llama`
+		}
+	};
 };

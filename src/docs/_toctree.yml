@@ -1,30 +1,43 @@
+# `description` is the page's share preview (og:description, and the text on its share image) and
+# meta description: one short sentence, at most 90 characters, saying what the reader gets.
 - title: Getting started
   sections:
     - local: introduction
       title: Introduction
+      description: Run open models on your Mac or Windows computer with Llama App.
     - local: installation
       title: Installation
+      description: Install the Llama app, or the llama command line in one line.
     - local: quickstart
       title: Quickstart
+      description: Download your first model and start chatting in minutes.
 - title: Usage
   sections:
     - local: cli
       title: Using the CLI
+      description: Chat with models and try settings from your terminal with llama cli.
     - local: serve
       title: Running a server
+      description: Serve a local model with an OpenAI-compatible API and a web UI.
     - local: webui
       title: Web UI
+      description: The chat interface built into llama serve, and everything it can do.
     - local: api
       title: API server
+      description: OpenAI- and Anthropic-compatible endpoints, served by llama serve.
     - local: agents
       title: Using Llama App with Agents
+      description: Use a local model as the backend of your coding agent.
 - title: Cookbook
   sections:
     - local: decision-models
       title: Decision models
+      description: Score a set of options in a single forward pass, much faster than an LLM.
 - title: Conceptual guides (advanced)
   sections:
     - local: prefill-vs-decode
       title: Prefill vs Decode
+      description: The two phases of LLM inference, and why they hit different limits.
     - local: moe-cache
       title: MoE cache (RAM + disk)
+      description: Run MoE models larger than your RAM by streaming experts from disk.
