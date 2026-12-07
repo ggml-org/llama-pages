@@ -64,11 +64,13 @@ The cache keeps the experts that are used both recently and often, so an expert 
 
 ## Turning on the MoE cache
 
-Keep the experts on the host with `-cmoe` (or `-ncmoe N` for the first N layers only), and give the cache a size in MiB:
+Keep the experts on the host with `-cmoe` (or `-ncmoe N` for the first N layers only), and give the cache a size in MiB. For example, with Qwen 4:
 
 ```sh
-llama serve -hf <repo>:<quant> -cmoe --moe-cache-mib 8000
+llama serve -hf ggml-org/Qwen4-35B-A3B-GGUF:Q4_K_M -cmoe --moe-cache-mib 3000
 ```
+
+Qwen 4 35B-A3B uses about 3B of its 35B parameters per token, so the experts are most of the 33 GB file. With `-cmoe` they stay in RAM, and a 3000 MiB cache keeps the hot ones on the GPU, next to the rest of the model.
 
 | Flag                      | Default | What it does                                                                                             |
 | ------------------------- | ------- | -------------------------------------------------------------------------------------------------------- |
@@ -78,6 +80,8 @@ llama serve -hf <repo>:<quant> -cmoe --moe-cache-mib 8000
 A good starting point for `--moe-cache-mib` is **about 10% of the total expert size**. A bigger cache gives a higher hit rate. `--fit` takes the cache into account and keeps fewer whole expert layers on the GPU.
 
 `--moe-cache-cpu-share` helps when the CPU reads the host experts faster than the GPU can upload them, for example with fast RAM, a PCIe 4 link, or experts that are not pinned. With pinned experts, the upload already runs at the full speed of the link, so the CPU share often does not help.
+
+For benchmarks on different machines, see the [MoE cache PR](https://github.com/ggml-org/llama.cpp/pull/29887) and its comments.
 
 ## Running a model larger than RAM
 
@@ -133,19 +137,18 @@ Why not let mmap do it? Through mmap, an expert that is not in RAM is read one p
 <figcaption class="mt-3 text-sm text-muted-foreground">The misses of one MoE layer, e1 to e3 on the disk and e4 in pinned RAM. Each upload starts as soon as its read lands, and experts already in pinned RAM are sent to the GPU before the disk reads start. VRAM cache hits do not show up here: they need no transfer at all. Simplified: in practice the 8 read threads also overlap with each other.</figcaption>
 </figure>
 
-Measured on a DGX Spark (121 GB of memory) with a 156 GB DeepSeek V4 Flash model, `-ngl all -cmoe --moe-cache-mib 16000`, 418-token prompt:
+For example, Qwen 4 at Q8_0 is a 49 GB file. On a machine with 32 GB of RAM, its experts do not fit in memory, so the same command streams them from the disk:
 
-| Read path             | Prompt processing | Generation |
-| --------------------- | ----------------- | ---------- |
-| mmap                  | ~150 s            | 0.89 t/s   |
-| Direct I/O, pipelined | ~9.5 s            | 4.5 t/s    |
+```sh
+llama serve -hf ggml-org/Qwen4-35B-A3B-GGUF:Q8_0 -cmoe --moe-cache-mib 4000
+```
 
-Same output in both cases. The direct I/O path covers the cache misses during generation and the experts uploaded for prompt processing.
+The output is the same as with mmap. The direct I/O path covers the cache misses during generation and the experts uploaded for prompt processing. For measurements, see the [direct I/O PR](https://github.com/ggml-org/llama.cpp/pull/33698) and its comments.
 
 To check that it is on, look for these lines in the log at load time (the sizes depend on your model and machine):
 
 ```
-... 137.00 GiB of mmap'd host experts, 112.00 GiB of memory available, direct I/O on
+... 41.00 GiB of mmap'd host experts, 26.00 GiB of memory available, direct I/O on
 ... reading the uploaded experts with direct I/O, 8 threads, 32 pinned slots of 2 MiB per device
 ```
 
