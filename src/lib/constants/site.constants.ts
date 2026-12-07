@@ -15,8 +15,9 @@ export const MACOS_DOWNLOAD_URL =
 // (routes/+page.server.ts) and falls back to this page.
 export const WINDOWS_RELEASES_URL = 'https://github.com/ggml-org/Llama-Windows/releases/latest';
 
-// The homepage's title and description, which also serve as every page's
-// share preview (og:/twitter: tags, see SeoMetadata). Each page sets its own
+// The homepage's title and description, which also serve as the default
+// share preview (og:/twitter: tags, see SeoMetadata); a page overrides it
+// with `seo` in its load data, as the docs pages do. Each page sets its own
 // `<title>` and description; SeoMetadata doesn't, since a second `<title>`
 // would win over the page's (browsers use the first one).
 export const SITE_TITLE = 'Llama · Your AI, on your computer';
