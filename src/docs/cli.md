@@ -55,7 +55,12 @@ llama cli -m model.gguf -c 16384
 
 # Keep MoE expert weights on the CPU; handy for big MoE models on small GPUs
 llama cli -m model.gguf -cmoe
+
+# Add a GPU cache for the most used experts
+llama cli -m model.gguf -cmoe --moe-cache-mib 8000
 ```
+
+The MoE cache can also run MoE models larger than your RAM by streaming the experts from the disk. See [MoE cache (RAM + disk)](moe-cache).
 
 By default llama.cpp adjusts unset options to fit your available device memory (`--fit on`), so out-of-memory errors at startup are rare. Use `--list-devices` to see the available GPUs and `-dev` to pick specific ones.
 

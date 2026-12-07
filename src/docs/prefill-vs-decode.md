@@ -32,7 +32,7 @@ Due to these repeated read/writes, decoding is memory-bandwidth-bound: the faste
 
 - A larger model or higher-precision weights
 - GPU memory bandwidth
-- CPU/GPU offloading across a slow interconnect
+- CPU/GPU offloading across a slow interconnect (for MoE models, see [MoE cache](moe-cache))
 - A long active context, which increases KV-cache reads
 - An implementation without optimized kernels for the model and hardware
 
