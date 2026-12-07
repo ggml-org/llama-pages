@@ -1086,25 +1086,25 @@
 				"builds": [
 					{
 						"quant": "Q8_0",
-						"size": "59.4 GB",
-						"sizeBytes": 59402710432,
-						"memBytes": 37642223008,
-						"repo": "ggml-org/Qwen4-35B-A3B-GGUF",
-						"minEngine": "b12970"
-					},
-					{
-						"quant": "Q6_K",
-						"size": "51.0 GB",
-						"sizeBytes": 51009596832,
-						"memBytes": 29249109408,
+						"size": "49.0 GB",
+						"sizeBytes": 49003965856,
+						"memBytes": 37483707808,
 						"repo": "ggml-org/Qwen4-35B-A3B-GGUF",
 						"minEngine": "b12970"
 					},
 					{
 						"quant": "Q4_K_M",
-						"size": "36.0 GB",
-						"sizeBytes": 36007915136,
-						"memBytes": 21927599744,
+						"size": "32.9 GB",
+						"sizeBytes": 32897838496,
+						"memBytes": 21377580448,
+						"repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+						"minEngine": "b12970"
+					},
+					{
+						"quant": "Q2_K",
+						"size": "27.9 GB",
+						"sizeBytes": 27864673920,
+						"memBytes": 16344415872,
 						"repo": "ggml-org/Qwen4-35B-A3B-GGUF",
 						"minEngine": "b12970"
 					}
