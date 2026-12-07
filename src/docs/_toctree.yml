@@ -26,3 +26,5 @@
   sections:
     - local: prefill-vs-decode
       title: Prefill vs Decode
+    - local: moe-cache
+      title: MoE cache (RAM + disk)
