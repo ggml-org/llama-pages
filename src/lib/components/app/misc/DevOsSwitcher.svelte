@@ -2,23 +2,46 @@
 	// Dev-only switcher for previewing the per-OS content (`data-os-only`,
 	// see app.css). It just overwrites `<html data-os>`, which app.html sets
 	// from the user agent, so the switch is instant and needs no reload. A
-	// reload goes back to the real OS. Rendered by +layout.svelte only when
-	// `dev` is true, so it's left out of production builds. The number keys
-	// 1-4 pick the OSes in the order shown, for flipping between them fast.
+	// pick stays in `?os=`, across links too, so a reload keeps it. Rendered
+	// by +layout.svelte only when `dev` is true, so it's left out of
+	// production builds. The number keys 1-4 pick the OSes in the order shown,
+	// for flipping between them fast.
+	import { afterNavigate, replaceState } from '$app/navigation';
+	import { page } from '$app/state';
 	import { onMount } from 'svelte';
 
 	const OSES = ['mac', 'windows', 'linux', 'other'];
 
 	let current = $state('');
+	// The OS picked here or by `?os=`, not the detected one.
+	let picked = '';
 
 	onMount(() => {
 		current = document.documentElement.dataset.os ?? '';
+		picked = new URLSearchParams(location.search).get('os') ?? '';
 	});
+
+	function keepInUrl(os: string) {
+		const url = new URL(location.href);
+
+		if (url.searchParams.get('os') !== os) {
+			url.searchParams.set('os', os);
+			// eslint-disable-next-line svelte/no-navigation-without-resolve -- the current URL, only its ?os= changed
+			replaceState(url, page.state);
+		}
+	}
 
 	function select(os: string) {
 		document.documentElement.dataset.os = os;
-		current = os;
+		current = picked = os;
+		keepInUrl(os);
 	}
+
+	afterNavigate(() => {
+		if (picked) {
+			keepInUrl(picked);
+		}
+	});
 
 	// Ignored while typing (e.g. in the models page's search) or with a
 	// modifier held, so it doesn't steal real input or browser shortcuts.

@@ -129,9 +129,9 @@ export const LANDING_MENU_RECOMMENDED: LandingMenuModel[] = [
 		vision: true
 	},
 	{
-		about: 'Meta’s local model to run on your laptop powering always-on agents.',
+		about: 'Meta’s local model for always-on agents, reading images and video.',
 		brand: 'Meta',
-		name: 'Muse Glimmer',
+		name: 'Muse Glimmer 1.5',
 		params: '30B',
 		quant: 'Q8_0',
 		size: '29.6 GB',
@@ -300,9 +300,9 @@ export const LANDING_SHARED_BY: { name: string; product?: LlamaProduct }[] = [
 // -- Models by memory --------------------------------------------------------
 // Picks by memory; the tier is computed from the catalog (see LandingModels).
 export const LANDING_PICKS = [
-	{ family: 'Gemma 4', note: 'Everyday questions, writing, and images' },
-	{ family: 'GPT-OSS', note: 'Step-by-step reasoning from OpenAI' },
-	{ family: 'Qwen 3.8', note: 'Strong at code, reasoning, and long documents' }
+	{ family: 'Muse Glimmer 1.5', note: 'Always-on agents that read images and video' },
+	{ family: 'Qwen 4', note: 'Coding agents with a 1M-token context' },
+	{ family: 'Mistral 5 Nano', note: 'A large mixture of experts, light to run' }
 ];
 
 // -- API call ------------------------------------------------------------------
