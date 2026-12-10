@@ -42,6 +42,28 @@
 				}
 			})();
 		</script>
+		<!-- A press skips the entrance delays (`unveil`, app.css); inline so it
+		     works before hydration. Clocks are shifted so fades don't jump. -->
+		<script>
+			addEventListener(
+				'pointerdown',
+				function () {
+					var unveils = document.getAnimations().filter(function (animation) {
+						return ['unveil', 'unveil-fade'].includes(animation.animationName);
+					});
+					var clocks = unveils.map(function (animation) {
+						return Math.max(0, animation.currentTime - animation.effect.getTiming().delay);
+					});
+
+					document.documentElement.setAttribute('data-unveil-skipped', '');
+
+					unveils.forEach(function (animation, i) {
+						animation.currentTime = clocks[i];
+					});
+				},
+				{ capture: true, once: true }
+			);
+		</script>
 		<!-- Privacy-friendly analytics by Plausible -->
 		<script async src="https://plausible.io/js/pa-YE0Tz1s09if09L7MI7nXR.js"></script>
 		<script>
