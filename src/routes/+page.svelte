@@ -554,7 +554,7 @@
 			By the <a
 				href="https://github.com/ggml-org/llama.cpp"
 				target="_blank"
-				rel="noreferrer"
+				rel="noopener"
 				class="underline">llama.cpp</a
 			> team and Hugging Face
 		</span>
@@ -598,7 +598,7 @@
 				data-os-only="windows"
 				href={WINDOWS_REPO_URL}
 				target="_blank"
-				rel="noreferrer"
+				rel="noopener"
 				size="lg"
 				variant="outline"
 			>
@@ -644,7 +644,7 @@
 					<a
 						href="https://github.com/ggml-org/llama.cpp/blob/master/docs/install.md"
 						target="_blank"
-						rel="noreferrer"
+						rel="noopener"
 						class="font-medium underline">Package managers</a
 					>
 				</span>
@@ -654,7 +654,7 @@
 					<a
 						href="https://github.com/ggml-org/llama.cpp/blob/master/docs/build.md"
 						target="_blank"
-						rel="noreferrer"
+						rel="noopener"
 						class="font-medium underline">Follow instructions</a
 					>
 				</span>
