@@ -23,7 +23,7 @@
 	{href}
 	data-os-only={os}
 	target="_blank"
-	rel="noreferrer"
+	rel="noopener"
 	class="inline-flex items-center gap-2 text-[15px] text-foreground"
 >
 	<!-- No underline, like the other non-current nav links: in the header, a
