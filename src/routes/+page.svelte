@@ -68,9 +68,26 @@
 		SfSymbol
 	} from '$lib/components/app';
 	import { Button } from '$lib/components/ui/button';
-	import { SITE_DESCRIPTION, SITE_TITLE, WINDOWS_REPO_URL } from '$lib/constants';
+	import {
+		LLAMA_CPP_REPO_URL,
+		MACOS_REPO_URL,
+		SITE_DESCRIPTION,
+		SITE_TITLE,
+		WINDOWS_REPO_URL
+	} from '$lib/constants';
 	import Prism from '$lib/prism';
 	import type { Snippet } from 'svelte';
+
+	// -- "Open source" link -------------------------------------------------------
+	//
+	// The repo behind what each OS is offered (see the hero's reassurances).
+	// Switched with `data-os-only` (see app.css), so the prerendered page never
+	// flashes the wrong link.
+	const sourceRepos = [
+		{ os: 'mac other', url: MACOS_REPO_URL },
+		{ os: 'windows', url: WINDOWS_REPO_URL },
+		{ os: 'linux', url: LLAMA_CPP_REPO_URL }
+	];
 
 	// -- "Like OpenAI" clients ----------------------------------------------------
 	//
@@ -589,7 +606,7 @@
 			     and how it works in under a minute, which the text and pictures
 			     can only describe. It replaced "View on GitHub" -- the repo is
 			     still a click away in the header, with its star count, and
-			     "Open source" sits right below. The video shows the Mac app, so
+			     "Open source" right below links to it. The video shows the Mac app, so
 			     Windows keeps the GitHub button (the Windows app's repo) until
 			     there's a Windows video: its app doesn't have everything the
 			     video shows yet. Linux gets neither: there's no Linux app. -->
@@ -620,12 +637,30 @@
 		     still needs the internet; chat and the API don't.) The size is
 		     the Mac app's, so it's left out elsewhere. Windows 11 is named
 		     here because the Store badge can't carry it (the app doesn't
-		     install on Windows 10). -->
+		     install on Windows 10).
+		     "Open source" links to the source of what the visitor is offered,
+		     like the header's GitHub link: the Mac app's repo for Mac and
+		     everyone else, the Windows app's for Windows, and llama.cpp for
+		     Linux, which is offered the command-line install. It's the
+		     natural place to look for the repo, right under Download. Marked
+		     by an underline, like "llama.cpp" in the badge above, so it reads
+		     as a link without standing out from the list. -->
+		<!-- External GitHub URLs; resolve() is for the site's own routes. -->
+		<!-- eslint-disable svelte/no-navigation-without-resolve -->
 		<p class="-mt-3 text-sm text-muted-foreground">
 			<span data-os-only="mac">1 MB download ·</span>
 			<span data-os-only="windows">Windows 11 ·</span>
-			Free · Open source · Works offline
+			Free ·
+			{#each sourceRepos as r (r.url)}<a
+					data-os-only={r.os}
+					href={r.url}
+					target="_blank"
+					rel="noopener"
+					class="underline">Open source</a
+				>{/each}
+			· Works offline
 		</p>
+		<!-- eslint-enable svelte/no-navigation-without-resolve -->
 
 		<!-- Linux's stand-in for the download buttons: the CLI, which is the
 		     honest next step rather than a dead end until there's an app. The
