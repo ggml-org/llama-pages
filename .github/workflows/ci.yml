@@ -14,15 +14,13 @@ concurrency:
 
 jobs:
   checks:
-    name: Lint, check & tests
-    runs-on: ubuntu-latest
+    name: Lint & tests
+    # ggml-org's HF Jobs CPU runner, like the deploy (see static.yml): GitHub-hosted runners
+    # come from the org's shared queue, where this job waited 10+ min to start behind
+    # llama.cpp's runs. No Docker on it, so this job must not use a `container:` -- fine,
+    # since the tests are plain Node tests and need no browser.
+    runs-on: hf-jobs-cpu-upgrade:ubuntu26_04
     timeout-minutes: 20
-    # Run in the official Playwright image so browsers come preinstalled: `playwright install`
-    # hangs at 100% downloading from the CDN on the hosted runner. Tag must match the
-    # @playwright/test version in package-lock.json. Lint runs in the same container so a
-    # single `npm ci` installs dependencies once and node_modules is reused by every step.
-    container:
-      image: mcr.microsoft.com/playwright:v1.59.1-noble
 
     steps:
       - name: Checkout
@@ -35,7 +33,7 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
 
-      - name: Install dependencies (once, reused for all steps)
+      - name: Install dependencies
         run: npm ci
 
       - name: Run lint & format check
