@@ -20,7 +20,7 @@ concurrency:
 # it to show up. If a deploy still fails, use "Re-run failed jobs": that repeats only the
 # deploy. "Re-run all jobs" uploads a second artifact, and the deploy then refuses to pick one.
 #
-# All jobs run on ggml-org's HF Jobs CPU runner: GitHub-hosted runners come from the org's
+# Both jobs run on ggml-org's HF Jobs CPU runner: GitHub-hosted runners come from the org's
 # shared queue, where a 1-2 min deploy could wait 30-40 min to start. No Docker on it, so
 # these jobs must not use a `container:`.
 jobs:
@@ -28,6 +28,7 @@ jobs:
     permissions:
       contents: read
       pages: read
+      id-token: write
     runs-on: hf-jobs-cpu-upgrade:ubuntu26_04
     steps:
       - name: Checkout
@@ -48,6 +49,18 @@ jobs:
         with:
           # Upload static build output with index.html
           path: './build'
+      - name: Deploy to Hugging Face
+        if: github.ref == 'refs/heads/master'
+        shell: bash
+        env:
+          SPACE: ggml-org/Llama-website
+        run: |
+          curl -LsSf https://hf.co/cli/install.sh | bash
+          export PATH="$HOME/.local/bin:$PATH"
+
+          printf '%s\n' '---' 'sdk: static' '---' > build/README.md
+          export HF_OIDC_RESOURCE="spaces/$SPACE"
+          hf upload "$SPACE" build/ . --type space --delete '*'
 
   deploy:
     needs: build
@@ -62,32 +75,3 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
-
-  deploy-space:
-    needs: build
-    if: github.ref == 'refs/heads/master'
-    permissions:
-      id-token: write
-    runs-on: hf-jobs-cpu-upgrade:ubuntu26_04
-    steps:
-      - name: Download the Pages artifact
-        uses: actions/download-artifact@v8
-        with:
-          name: github-pages
-      - name: Prepare the static Space
-        run: |
-          mkdir build
-          tar -xf artifact.tar -C build
-          test -s build/index.html
-          printf '%s\n' '---' 'sdk: static' '---' > build/README.md
-      - name: Install the hf CLI
-        shell: bash
-        run: |
-          curl -LsSf https://hf.co/cli/install.sh | bash
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-      - name: Deploy to Hugging Face
-        env:
-          SPACE: ggml-org/Llama-website
-        run: |
-          export HF_OIDC_RESOURCE="spaces/$SPACE"
-          hf upload "$SPACE" build/ . --type space --delete '*'
