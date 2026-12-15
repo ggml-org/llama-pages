@@ -1,3 +1,5 @@
+<!-- markdownlint-disable MD033 -->
+
 # Using the CLI
 
 `llama cli` is the terminal front end of llama.cpp: an interactive chat and a playground for experimenting with models, sampling settings, grammars, and multimodal input.
@@ -16,7 +18,7 @@ llama cli -m my-model.gguf
 
 You will see available commands as well as inputs for your model.
 
-![llama cli output](https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/llama.cpp/llama-cli.png)
+<img src="https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/llama.cpp/llama-cli.png" alt="llama CLI output" />
 
 A few tips:
 
@@ -53,7 +55,12 @@ llama cli -m model.gguf -c 16384
 
 # Keep MoE expert weights on the CPU; handy for big MoE models on small GPUs
 llama cli -m model.gguf -cmoe
+
+# Add a GPU cache for the most used experts
+llama cli -m model.gguf -cmoe --moe-cache-mib 8000
 ```
+
+The MoE cache can also run MoE models larger than your RAM by streaming the experts from the disk. See [MoE cache (RAM + disk)](moe-cache).
 
 By default llama.cpp adjusts unset options to fit your available device memory (`--fit on`), so out-of-memory errors at startup are rare. Use `--list-devices` to see the available GPUs and `-dev` to pick specific ones.
 
@@ -101,13 +108,13 @@ llama cli -m model.gguf --reasoning-budget 1024
 
 Speed up generation using speculative decoding assistant (or draft) models. This applies to models that support this feature, and you need to specify both the main model and the drafter:
 
-```bash
+```sh
 llama cli -m big-model.gguf -md small-draft-model.gguf --spec-type draft-simple
 ```
 
 For Hugging Face Hub GGUF repositories, you can point to large model and small model repositories. In some repositories, they are put together, in others, you can point to repositories containing main and assistant models separately.
 
-```bash
+```sh
 llama cli -hf ggml-org/gemma-4-e4b-it-GGUF:Q4_0 --hf-repo-draft ggml-org/gemma-4-e4b-it-GGUF:Q4_0 --spec-type draft-mtp
 ```
 

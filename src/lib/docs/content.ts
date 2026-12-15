@@ -27,7 +27,9 @@ export const toctree: TocItem[] = parse(Object.values(toctreeFile)[0]) as TocIte
 /** Depth-first list of linkable toctree entries — powers prev/next and titles. */
 export function flattenToc(items: TocItem[]): FlatTocEntry[] {
 	return items.flatMap((item) => [
-		...(item.local ? [{ local: item.local, title: item.title }] : []),
+		...(item.local
+			? [{ description: item.description, local: item.local, title: item.title }]
+			: []),
 		...(item.sections ? flattenToc(item.sections) : [])
 	]);
 }

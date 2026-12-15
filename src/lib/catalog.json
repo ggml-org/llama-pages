@@ -2,11 +2,10 @@
 	{
 		"name": "GPT-OSS",
 		"brand": "OpenAI",
-		"description": "OpenAI's first open-weight models since GPT-2. Built for reasoning, agentic tasks, and developer use with function calling and tool use capabilities.",
+		"description": "OpenAI's open-weight family for **local reasoning and agents**, with tool use, function calling, and adjustable reasoning effort.",
 		"details": "OpenAI's first open-weight release since GPT-2, GPT-OSS brings frontier-style reasoning to models you can run on your own hardware. Both sizes are trained for chain-of-thought reasoning, function calling, and tool use, with adjustable reasoning effort so you can trade latency for depth.\n\nThe 20B model targets a single consumer GPU, while the 120B model is built for high-memory workstations and servers. Both ship in the efficient MXFP4 format and are released under a permissive license for commercial use.",
 		"released": "2025-08",
 		"license": "Apache 2.0",
-		"featured": true,
 		"sizes": [
 			{
 				"name": "GPT-OSS 20B",
@@ -35,84 +34,9 @@
 		]
 	},
 	{
-		"name": "Gemma 3",
-		"brand": "Gemma",
-		"description": "Google's multimodal models built from Gemini technology. Supports 140+ languages, vision, and text tasks with up to 128K context for edge to cloud deployment.",
-		"details": "Gemma 3 is Google's family of open multimodal models, distilled from the same research behind Gemini. The lineup spans from a 270M model light enough for phones to a 27B model that holds its own against far larger systems, with vision support arriving at 4B and above.\n\nEvery size handles text and understands 140+ languages, and the larger ones add image input, with context windows up to 128K tokens. That makes Gemma 3 a flexible base for everything from on-device assistants to cloud deployments.",
-		"released": "2025-03",
-		"license": "Gemma license",
-		"featured": true,
-		"maxMemGb": 8,
-		"sizes": [
-			{
-				"name": "Gemma 3 270M",
-				"params": "270M",
-				"builds": [
-					{
-						"quant": "Q4_0",
-						"size": "241 MB",
-						"sizeBytes": 241410624,
-						"repo": "ggml-org/gemma-3-270m-it-qat-GGUF"
-					}
-				]
-			},
-			{
-				"name": "Gemma 3 1B",
-				"params": "1B",
-				"builds": [
-					{
-						"quant": "Q4_0",
-						"size": "720 MB",
-						"sizeBytes": 720425600,
-						"repo": "ggml-org/gemma-3-1b-it-qat-GGUF"
-					}
-				]
-			},
-			{
-				"name": "Gemma 3 4B",
-				"params": "4B",
-				"vision": true,
-				"builds": [
-					{
-						"quant": "Q4_0",
-						"size": "2.5 GB",
-						"sizeBytes": 2526080992,
-						"repo": "ggml-org/gemma-3-4b-it-qat-GGUF"
-					}
-				]
-			},
-			{
-				"name": "Gemma 3 12B",
-				"params": "12B",
-				"vision": true,
-				"builds": [
-					{
-						"quant": "Q4_0",
-						"size": "7.1 GB",
-						"sizeBytes": 7131017792,
-						"repo": "ggml-org/gemma-3-12b-it-qat-GGUF"
-					}
-				]
-			},
-			{
-				"name": "Gemma 3 27B",
-				"params": "27B",
-				"vision": true,
-				"builds": [
-					{
-						"quant": "Q4_0",
-						"size": "15.9 GB",
-						"sizeBytes": 15908791488,
-						"repo": "ggml-org/gemma-3-27b-it-qat-GGUF"
-					}
-				]
-			}
-		]
-	},
-	{
 		"name": "Gemma 4",
 		"brand": "Gemma",
-		"description": "Google's most capable open models, built from Gemini 3 technology. Supports multimodal reasoning, agentic workflows, and 140+ languages.",
+		"description": "Google's most capable open **agentic models for your laptops**, with vision, audio, and support for 140+ languages.",
 		"details": "Gemma 4 is Google's most capable open release, built from Gemini 3 technology. It pushes multimodal reasoning and agentic workflows further while keeping the efficient, deployable footprint the Gemma line is known for.\n\nThe family mixes dense and mixture-of-experts designs, so you can choose between the always-on E-series models for edge use and the larger MoE variants for heavier reasoning, all with vision and 140+ language support.",
 		"released": "2026-03",
 		"license": "Apache 2.0",
@@ -122,6 +46,7 @@
 				"name": "Gemma 4 E2B",
 				"params": "E2B",
 				"vision": true,
+				"audio": true,
 				"maxMemGb": 24,
 				"builds": [
 					{
@@ -136,6 +61,7 @@
 				"name": "Gemma 4 E4B",
 				"params": "E4B",
 				"vision": true,
+				"audio": true,
 				"maxMemGb": 24,
 				"builds": [
 					{
@@ -156,6 +82,7 @@
 				"name": "Gemma 4 12B",
 				"params": "12B",
 				"vision": true,
+				"audio": true,
 				"builds": [
 					{
 						"quant": "Q8_0",
@@ -214,7 +141,7 @@
 	{
 		"name": "Qwen 3.5 Small",
 		"brand": "Qwen",
-		"description": "Alibaba's compact natively multimodal reasoning models. Supports thinking/non-thinking modes for text and vision tasks across 201 languages.",
+		"description": "Alibaba's compact multimodal reasoning models **for phones and laptops**, with vision, switchable thinking, and support for 201 languages.",
 		"details": "The small tier of Qwen 3.5 is Alibaba's set of compact, natively multimodal models built for on-device and latency-sensitive use. They understand both text and images out of the box.\n\nEach model supports switchable thinking and non-thinking modes, letting you turn step-by-step reasoning on for hard problems or off for fast replies, with language coverage spanning 201 languages.",
 		"released": "2026-01",
 		"license": "Apache 2.0",
@@ -243,7 +170,7 @@
 	{
 		"name": "Qwen 3.8",
 		"brand": "Qwen",
-		"description": "Alibaba's latest multimodal reasoning models. The 27B dense model is tuned for coding, research, and long-horizon agentic work, with 256K native context.",
+		"description": "Alibaba's multimodal **mid-sized models for coding and research**, long-horizon agentic work with 256K native context.",
 		"details": "Qwen 3.8 succeeds the 3.6 line, pairing a very large mixture-of-experts flagship with a 27B dense model -- the size that runs locally. It aims at coding, professional work, research, and long-horizon agentic tasks, and thinking depth is adjustable, so the same weights can answer quickly or reason at length.\n\nIt is natively multimodal, understanding images alongside text, and takes 256K tokens of context natively.",
 		"released": "2026-08",
 		"license": "Apache 2.0",
@@ -273,7 +200,7 @@
 	{
 		"name": "Qwen 3.6",
 		"brand": "Qwen",
-		"description": "Alibaba's next-gen natively multimodal reasoning models. Dense and MoE variants that rival models many times their size on coding and vision tasks.",
+		"description": "Alibaba's efficient multimodal models that punch above their size for coding, reasoning, and vision tasks.",
 		"details": "Qwen 3.6 is Alibaba's next-generation multimodal lineup, refining the dense and MoE recipes from 3.5 with stronger coding and agentic performance.\n\nNatively multimodal and reasoning-capable, the models continue to rival systems many times their size while staying practical to run locally.",
 		"released": "2026-04",
 		"license": "Apache 2.0",
@@ -321,8 +248,8 @@
 	{
 		"name": "Ministral 3",
 		"brand": "Mistral",
-		"description": "Mistral AI's compact edge models with vision capabilities. Offers best cost-to-performance ratio for on-device deployment in 3B, 8B, 14B sizes.",
-		"details": "Ministral 3 is Mistral AI's family of compact edge models, offered in 3B, 8B, and 14B sizes with both instruct and reasoning variants. Each size is multimodal and tuned for the best cost-to-performance ratio on local hardware.\n\nThe reasoning variants add explicit step-by-step thinking for harder tasks, while the instruct models stay fast and direct, giving you a consistent family to deploy from laptops to small servers.",
+		"description": "Mistral AI's compact **multimodal models for on-device apps**, offering strong performance across 3B, 8B, and 14B sizes.",
+		"details": "Ministral 3 is Mistral AI's family of compact edge models, offered in 3B, 8B, and 14B sizes. Each size is multimodal and tuned for the best cost-to-performance ratio on local hardware.\n\nThese are the instruct models: fast and direct. For explicit step-by-step thinking on harder tasks, see Ministral 3 Reasoning.",
 		"released": "2025-12",
 		"license": "Apache 2.0",
 		"sizes": [
@@ -346,25 +273,6 @@
 				]
 			},
 			{
-				"name": "Ministral 3 3B Reasoning",
-				"params": "3B Reasoning",
-				"vision": true,
-				"builds": [
-					{
-						"quant": "Q8_0",
-						"size": "4.1 GB",
-						"sizeBytes": 4099963264,
-						"repo": "ggml-org/Ministral-3-3B-Reasoning-2512-GGUF"
-					},
-					{
-						"quant": "Q4_K_M",
-						"size": "2.1 GB",
-						"sizeBytes": 2147021472,
-						"repo": "mistralai/Ministral-3-3B-Reasoning-2512-GGUF"
-					}
-				]
-			},
-			{
 				"name": "Ministral 3 8B",
 				"params": "8B",
 				"vision": true,
@@ -380,25 +288,6 @@
 						"size": "5.2 GB",
 						"sizeBytes": 5198911904,
 						"repo": "mistralai/Ministral-3-8B-Instruct-2512-GGUF"
-					}
-				]
-			},
-			{
-				"name": "Ministral 3 8B Reasoning",
-				"params": "8B Reasoning",
-				"vision": true,
-				"builds": [
-					{
-						"quant": "Q8_0",
-						"size": "9.5 GB",
-						"sizeBytes": 9486068384,
-						"repo": "ggml-org/Ministral-3-8B-Reasoning-2512-GGUF"
-					},
-					{
-						"quant": "Q4_K_M",
-						"size": "5.2 GB",
-						"sizeBytes": 5198910368,
-						"repo": "mistralai/Ministral-3-8B-Reasoning-2512-GGUF"
 					}
 				]
 			},
@@ -420,10 +309,58 @@
 						"repo": "mistralai/Ministral-3-14B-Instruct-2512-GGUF"
 					}
 				]
+			}
+		]
+	},
+	{
+		"name": "Ministral 3 Reasoning",
+		"brand": "Mistral",
+		"description": "Mistral AI's compact **multimodal reasoning models for on-device apps**, thinking step by step across 3B, 8B, and 14B sizes.",
+		"details": "Ministral 3 Reasoning is the reasoning counterpart to Ministral 3: the same compact, multimodal edge models in 3B, 8B, and 14B sizes, trained to think step by step before answering.\n\nThey trade some speed for deliberation on harder tasks, while the instruct models stay fast and direct -- a consistent family to deploy from laptops to small servers.",
+		"released": "2025-12",
+		"license": "Apache 2.0",
+		"sizes": [
+			{
+				"name": "Ministral 3 Reasoning 3B",
+				"params": "3B",
+				"vision": true,
+				"builds": [
+					{
+						"quant": "Q8_0",
+						"size": "4.1 GB",
+						"sizeBytes": 4099963264,
+						"repo": "ggml-org/Ministral-3-3B-Reasoning-2512-GGUF"
+					},
+					{
+						"quant": "Q4_K_M",
+						"size": "2.1 GB",
+						"sizeBytes": 2147021472,
+						"repo": "mistralai/Ministral-3-3B-Reasoning-2512-GGUF"
+					}
+				]
 			},
 			{
-				"name": "Ministral 3 14B Reasoning",
-				"params": "14B Reasoning",
+				"name": "Ministral 3 Reasoning 8B",
+				"params": "8B",
+				"vision": true,
+				"builds": [
+					{
+						"quant": "Q8_0",
+						"size": "9.5 GB",
+						"sizeBytes": 9486068384,
+						"repo": "ggml-org/Ministral-3-8B-Reasoning-2512-GGUF"
+					},
+					{
+						"quant": "Q4_K_M",
+						"size": "5.2 GB",
+						"sizeBytes": 5198910368,
+						"repo": "mistralai/Ministral-3-8B-Reasoning-2512-GGUF"
+					}
+				]
+			},
+			{
+				"name": "Ministral 3 Reasoning 14B",
+				"params": "14B",
 				"vision": true,
 				"builds": [
 					{
@@ -443,16 +380,46 @@
 		]
 	},
 	{
-		"name": "GLM 4.7",
+		"name": "GLM 5.3 Flash",
 		"brand": "GLM",
-		"description": "Zhipu AI's agentic reasoning and coding models. Built for software engineering, browser automation, and multi-turn tool use.",
+		"description": "Z.ai's **agentic coding model for large setups**, with vision and an MTP head for faster generation.",
+		"details": "GLM 5.3 is Zhipu AI's agentic model line, built for software engineering, tool use, and long multi-turn workflows. Flash is a 320B mixture-of-experts model with 18B parameters active per token, so it generates far faster than its size suggests -- though every parameter still has to be in memory.\n\nIt understands images as well as text, and ships with a multi-token-prediction head that speeds up generation through speculative decoding.",
+		"released": "2026-08",
+		"license": "MIT",
+		"featured": true,
+		"sizes": [
+			{
+				"name": "GLM 5.3 Flash 320B-A18B",
+				"params": "320B-A18B",
+				"vision": true,
+				"builds": [
+					{
+						"quant": "Q4_K",
+						"size": "181 GB",
+						"sizeBytes": 181372463648,
+						"repo": "ggml-org/GLM-5.3-Flash-GGUF"
+					},
+					{
+						"quant": "Q2_K",
+						"size": "134 GB",
+						"sizeBytes": 133809056544,
+						"repo": "ggml-org/GLM-5.3-Flash-GGUF"
+					}
+				]
+			}
+		]
+	},
+	{
+		"name": "GLM 4.7 Flash",
+		"brand": "GLM",
+		"description": "Z.ai's fast **local agentic coding** model, built for software engineering, browser automation, and multi-turn tool use.",
 		"details": "GLM 4.7 is Zhipu AI's lineup of agentic models built for software engineering and tool use. It's trained for multi-turn workflows like browsing, code editing, and orchestrating external tools.\n\nThe Flash variant balances capability and footprint so the model's agentic strengths stay within reach of a single high-memory GPU.",
 		"released": "2026-02",
 		"license": "MIT",
 		"sizes": [
 			{
-				"name": "GLM 4.7 Flash",
-				"params": "Flash",
+				"name": "GLM 4.7 Flash 30B-A3B",
+				"params": "30B-A3B",
 				"builds": [
 					{
 						"quant": "Q8_0",
@@ -461,10 +428,10 @@
 						"repo": "ggml-org/GLM-4.7-Flash-GGUF"
 					},
 					{
-						"quant": "Q4_K_M",
-						"size": "18.3 GB",
-						"sizeBytes": 18312339808,
-						"repo": "unsloth/GLM-4.7-Flash-GGUF"
+						"quant": "Q4_K",
+						"size": "18.2 GB",
+						"sizeBytes": 18244193920,
+						"repo": "ggml-org/GLM-4.7-Flash-GGUF"
 					}
 				]
 			}
@@ -473,7 +440,7 @@
 	{
 		"name": "Devstral 2",
 		"brand": "Mistral",
-		"description": "Mistral AI's agentic coding models for software engineering tasks. Excels at exploring codebases, multi-file editing, and powering code agents.",
+		"description": "Mistral AI's **mid-sized models for autonomous software agents**, built to explore repositories, edit across files, and solve engineering tasks.",
 		"details": "Devstral 2 is Mistral AI's agentic coding family, purpose-built for real software engineering rather than isolated snippets. The models excel at exploring large codebases, editing across many files, and driving autonomous code agents.\n\nOffered in a 24B size for local development and a 123B size for maximum capability, Devstral 2 plugs into agent scaffolds and IDE tooling to handle multi-step engineering tasks.",
 		"released": "2026-01",
 		"license": "Apache 2.0 / Modified MIT",
@@ -520,7 +487,7 @@
 	{
 		"name": "Laguna XS 2.1",
 		"brand": "Laguna",
-		"description": "Poolside's compact mixture-of-experts model for agentic coding. Built for long-horizon work with interleaved reasoning and 256K context.",
+		"description": "Poolside's compact **coding agent for long-horizon work**, with interleaved reasoning and 256K context.",
 		"details": "Laguna XS 2.1 is Poolside's compact coding model: 33B total parameters with 3B activated per token, so it runs at small-model speed while keeping the capability of a much larger one. It targets agentic software engineering -- exploring repositories, editing across files, and driving terminal workflows over long sessions.\n\nThe model supports interleaved thinking between tool calls, which can be turned on or off per request, and handles a 256K token context. At 33B total parameters it fits comfortably on a high-memory Mac.",
 		"released": "2026-07",
 		"license": "OpenMDW 1.1",
@@ -548,7 +515,7 @@
 	{
 		"name": "Laguna S 2.1",
 		"brand": "Laguna",
-		"description": "Poolside's mid-size mixture-of-experts model for agentic coding. Built for long-horizon work with interleaved reasoning and a 1M context.",
+		"description": "Poolside's larger coding model for **large software projects** with 1M context.",
 		"details": "Laguna S 2.1 is the bigger sibling of Laguna XS 2.1: 118B total parameters with 8B activated per token, a mixture-of-experts design with 256 routed experts. Like the XS, it targets agentic software engineering -- exploring repositories, editing across files, and driving terminal workflows over long sessions.\n\nThe model supports interleaved thinking between tool calls, which can be turned on or off per request, and handles a 1M token context via mixed sliding-window and global attention. At 118B total parameters it needs a high-memory Mac -- the Q4_K_M build wants roughly 70 GB of memory.",
 		"released": "2026-07",
 		"license": "OpenMDW 1.1",
@@ -574,15 +541,15 @@
 		]
 	},
 	{
-		"name": "DeepSeek V4",
+		"name": "DeepSeek V4 Flash",
 		"brand": "DeepSeek",
-		"description": "DeepSeek's sparse mixture-of-experts line for agentic coding and reasoning. Flash is the smaller of the two, at 304B total parameters and 1M context.",
+		"description": "DeepSeek's reasoning and coding model for **large setups**, combining sparse MoE efficiency with 1M context.",
 		"details": "DeepSeek V4 is a sparse mixture-of-experts family aimed at code agents, full-stack development, and long reasoning chains. Flash is the member that ships as a GGUF: 304B total parameters with only a few experts active per token, so it runs far faster than its size suggests -- though every parameter still has to be in memory.\n\nReasoning effort is selectable (low, high, max), trading latency for deliberation, and the model takes 1M tokens of context. Even at Q2 it needs a very high-memory Mac.",
 		"released": "2026-07",
 		"license": "MIT",
 		"sizes": [
 			{
-				"name": "DeepSeek V4 Flash",
+				"name": "DeepSeek V4 Flash 304B",
 				"params": "304B",
 				"builds": [
 					{
@@ -602,6 +569,568 @@
 						"size": "98.6 GB",
 						"sizeBytes": 98592511104,
 						"repo": "ggml-org/DeepSeek-V4-Flash-0731-GGUF"
+					}
+				]
+			}
+		]
+	},
+	{
+		"name": "d1 Omni",
+		"brand": "Liquid AI",
+		"description": "Liquid AI's **tiny omni decision model** for calibrated choices over text, images, video, and audio in one forward pass.",
+		"released": "2026-10",
+		"license": "LFM Open License 1.0",
+		"decision": true,
+		"sizes": [
+			{
+				"name": "d1 Omni 2B",
+				"params": "2B",
+				"vision": true,
+				"audio": true,
+				"builds": [
+					{
+						"quant": "Q8_0",
+						"size": "1.8 GB",
+						"sizeBytes": 1846241408,
+						"repo": "ggml-org/d1-Omni-2B-GGUF"
+					}
+				]
+			}
+		]
+	},
+	{
+		"name": "d3 Flash",
+		"brand": "vLLM Semantic Router",
+		"description": "A **leading 9B multimodal decision model** for text, images, and video, returning probabilities without generating text.",
+		"released": "2026-10",
+		"license": "Apache 2.0",
+		"decision": true,
+		"sizes": [
+			{
+				"name": "d3 Flash 9B",
+				"params": "9B",
+				"vision": true,
+				"builds": [
+					{
+						"quant": "Q8_0",
+						"size": "9.5 GB",
+						"sizeBytes": 9527503328,
+						"repo": "ggml-org/vllm-d3-flash-GGUF"
+					},
+					{
+						"quant": "Q4_K_M",
+						"size": "6.6 GB",
+						"sizeBytes": 6603024864,
+						"repo": "ggml-org/vllm-d3-flash-GGUF"
+					}
+				]
+			}
+		]
+	},
+	{
+		"name": "Kev",
+		"brand": "Jared Palmer",
+		"description": "Decision models that take context and typed questions as input, and output a calibrated probability for each option.",
+		"released": "2026-09",
+		"license": "Apache 2.0",
+		"decision": true,
+		"sizes": [
+			{
+				"name": "Kev 0.8B",
+				"params": "0.8B",
+				"builds": [
+					{
+						"quant": "Q8_0",
+						"size": "812 MB",
+						"sizeBytes": 812406304,
+						"repo": "ggml-org/Kev-0.8B-GGUF"
+					}
+				]
+			},
+			{
+				"name": "Kev 4B",
+				"params": "4B",
+				"builds": [
+					{
+						"quant": "Q8_0",
+						"size": "4.5 GB",
+						"sizeBytes": 4483801504,
+						"repo": "ggml-org/Kev-4B-GGUF"
+					},
+					{
+						"quant": "Q4_K_M",
+						"size": "3.0 GB",
+						"sizeBytes": 3033489824,
+						"repo": "ggml-org/Kev-4B-GGUF"
+					}
+				]
+			},
+			{
+				"name": "Kev 9B",
+				"params": "9B",
+				"builds": [
+					{
+						"quant": "Q8_0",
+						"size": "9.5 GB",
+						"sizeBytes": 9529735648,
+						"repo": "ggml-org/Kev-9B-GGUF"
+					},
+					{
+						"quant": "Q4_K_M",
+						"size": "6.4 GB",
+						"sizeBytes": 6358923744,
+						"repo": "ggml-org/Kev-9B-GGUF"
+					}
+				]
+			}
+		]
+	},
+	{
+		"name": "Clef Flash",
+		"brand": "Cloudflare",
+		"description": "Cloudflare's decision model. Reads a text, JSON, or image state and returns a probability for every option of every typed question in a single pass.",
+		"released": "2026-09",
+		"license": "Apache 2.0",
+		"decision": true,
+		"sizes": [
+			{
+				"name": "Clef Flash 9B",
+				"params": "9B",
+				"vision": true,
+				"builds": [
+					{
+						"quant": "Q8_0",
+						"size": "9.7 GB",
+						"sizeBytes": 9657260192,
+						"repo": "ggml-org/Clef-Flash-GGUF"
+					},
+					{
+						"quant": "Q4_K_M",
+						"size": "6.5 GB",
+						"sizeBytes": 6486448288,
+						"repo": "ggml-org/Clef-Flash-GGUF"
+					}
+				]
+			}
+		]
+	},
+	{
+		"name": "Laya",
+		"brand": "ConvAI Innovations",
+		"description": "A **multilingual decision model for documents and structured data**, returning calibrated probabilities across 100+ languages.",
+		"released": "2026-09",
+		"license": "Apache 2.0",
+		"decision": true,
+		"sizes": [
+			{
+				"name": "Laya",
+				"params": "421M",
+				"builds": [
+					{
+						"quant": "Q8_0",
+						"size": "449 MB",
+						"sizeBytes": 449397600,
+						"repo": "ggml-org/Laya-GGUF"
+					}
+				]
+			}
+		]
+	},
+	{
+		"name": "Bespoke Nimble",
+		"brand": "Bespoke Labs",
+		"description": "Bespoke Labs' **mid-sized decision model**. Given a context and typed questions, it returns a probability for each option.",
+		"released": "2026-09",
+		"license": "CC BY-NC 4.0",
+		"nonCommercial": true,
+		"decision": true,
+		"sizes": [
+			{
+				"name": "Bespoke Nimble 9B",
+				"params": "9B",
+				"builds": [
+					{
+						"quant": "Q8_0",
+						"size": "9.5 GB",
+						"sizeBytes": 9527503392,
+						"repo": "ggml-org/Bespoke-Nimble-9B-v3-GGUF"
+					},
+					{
+						"quant": "Q4_K_M",
+						"size": "6.3 GB",
+						"sizeBytes": 6324185632,
+						"repo": "ggml-org/Bespoke-Nimble-9B-v3-GGUF"
+					}
+				]
+			}
+		]
+	},
+	{
+		"name": "Nemotron 3.5 Lightning",
+		"brand": "NVIDIA",
+		"description": "NVIDIA's **efficient** long-context model for local agents with switchable reasoning mode and up to 1M context.",
+		"details": "Nemotron 3.5 Lightning is NVIDIA's efficiency-focused open model: 30B total parameters with 3B activated per token, built from interleaved Mamba-2, mixture-of-experts, and attention layers. The hybrid design keeps memory use low on long inputs, and the model handles contexts of up to 1M tokens.\n\nReasoning can be turned on or off per request, and the model is trained for coding, tool use, and agentic tasks in English, Spanish, French, German, Italian, and Japanese. It ships with a multi-token prediction head for faster generation, and the Q4_0 build runs on a 32 GB Mac.",
+		"released": "2026-08",
+		"license": "OpenMDW 1.1",
+		"sizes": [
+			{
+				"name": "Nemotron 3.5 Lightning 30B-A3B",
+				"params": "30B-A3B",
+				"builds": [
+					{
+						"quant": "Q8_0",
+						"size": "33.6 GB",
+						"sizeBytes": 33585495616,
+						"repo": "ggml-org/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF"
+					},
+					{
+						"quant": "Q4_0",
+						"size": "18.9 GB",
+						"sizeBytes": 18898091584,
+						"repo": "ggml-org/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF"
+					}
+				]
+			}
+		]
+	},
+	{
+		"name": "Nemotron 3.5 Super VL",
+		"brand": "NVIDIA",
+		"description": "NVIDIA's large hybrid Mamba-Transformer mixture-of-experts model with vision. Strong at reasoning, coding, and documents, with up to 1M context.",
+		"details": "Nemotron 3.5 Super VL is the larger sibling of Nemotron 3.5 Lightning: 120B total parameters with 12B activated per token, built from interleaved Mamba-2, mixture-of-experts, and attention layers, plus a vision encoder for image input. The hybrid design keeps memory use low on long inputs, and the model handles contexts of up to 1M tokens.\n\nReasoning can be turned on or off per request, and the model is trained for reasoning, coding, tool use, and document understanding in English, Spanish, French, German, Italian, and Japanese. It ships with a multi-token prediction head for faster generation, and the Q4_0 build runs on a 128 GB Mac or DGX Spark.",
+		"released": "2026-10",
+		"license": "OpenMDW 1.1",
+		"sizes": [
+			{
+				"name": "Nemotron 3.5 Super VL 120B-A12B",
+				"params": "120B-A12B",
+				"vision": true,
+				"builds": [
+					{
+						"quant": "Q8_0",
+						"size": "128 GB",
+						"sizeBytes": 128472993728,
+						"repo": "ggml-org/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-GGUF"
+					},
+					{
+						"quant": "Q4_0",
+						"size": "71.8 GB",
+						"sizeBytes": 71803752384,
+						"repo": "ggml-org/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-GGUF"
+					}
+				]
+			}
+		]
+	},
+	{
+		"name": "Qwen 3.8 Flash Next",
+		"brand": "Qwen",
+		"description": "An experimental **preview of the Qwen 4 architecture** for long-context agents on large setups, with vision and 256K context.",
+		"details": "Qwen 3.8 Flash Next is the largest model in Alibaba's Qwen 3.8 family. It is natively multimodal and has 1M context. It ships with a MTP head for faster generation.",
+		"released": "2026-08",
+		"license": "Qwen Community License",
+		"featured": true,
+		"sizes": [
+			{
+				"name": "Qwen 3.8 Flash Next 125B-A6B",
+				"params": "125B-A6B",
+				"vision": true,
+				"builds": [
+					{
+						"quant": "Q8_0",
+						"size": "163 GB",
+						"sizeBytes": 162624826784,
+						"memBytes": 133824688544,
+						"repo": "ggml-org/Qwen3.8-Flash-Next-GGUF"
+					},
+					{
+						"quant": "IQ4_NL",
+						"size": "102 GB",
+						"sizeBytes": 102048918944,
+						"memBytes": 73248780704,
+						"repo": "ggml-org/Qwen3.8-Flash-Next-GGUF"
+					}
+				]
+			}
+		]
+	},
+	{
+		"name": "Muse Glimmer",
+		"brand": "Meta",
+		"description": "Meta's **local model to run on your laptop powering always-on agents**, with coding, tool use, and image understanding.",
+		"details": "Muse Glimmer is a great mid-sized dense model with small version for **always-on agents (assistants)** from Meta Superintelligence Labs. It is distilled from Muse Spark for autonomous agentic work on consumer hardware. It ships with a DFlash drafter for faster generation.",
+		"released": "2026-08",
+		"license": "Apache 2.0",
+		"featured": true,
+		"sizes": [
+			{
+				"name": "Muse Glimmer 30B",
+				"params": "30B",
+				"vision": true,
+				"builds": [
+					{
+						"quant": "Q4_K_M",
+						"size": "19.2 GB",
+						"sizeBytes": 19246214464,
+						"repo": "ggml-org/Muse-Glimmer-30B-GGUF"
+					},
+					{
+						"quant": "Q8_0",
+						"size": "29.6 GB",
+						"sizeBytes": 29612961088,
+						"repo": "ggml-org/Muse-Glimmer-30B-GGUF"
+					}
+				]
+			}
+		]
+	},
+	{
+		"name": "Muse Spark Open",
+		"brand": "Meta",
+		"description": "Meta's large and capable agentic model, takes image and audio input, with adjustable reasoning, and 1M context.",
+		"details": "Muse Spark Open is Meta's multimodal large agentic model. Reasoning lever can be adjusted from low to xhigh, and the model supports tool use for agentic workflows. ",
+		"released": "2026-10",
+		"license": "Muse Model License",
+		"sizes": [
+			{
+				"name": "Muse Spark Open 816B-A42B",
+				"params": "816B-A42B",
+				"vision": true,
+				"audio": true,
+				"builds": [
+					{
+						"quant": "Q8_0",
+						"size": "872 GB",
+						"sizeBytes": 871648188873,
+						"repo": "ggml-org/Muse-Spark-Open-816B-A42B-GGUF"
+					},
+					{
+						"quant": "Q4_K_S",
+						"size": "470 GB",
+						"sizeBytes": 470069227350,
+						"repo": "ggml-org/Muse-Spark-Open-816B-A42B-GGUF"
+					},
+					{
+						"quant": "Q2_K",
+						"size": "304 GB",
+						"sizeBytes": 304080474208,
+						"repo": "ggml-org/Muse-Spark-Open-816B-A42B-GGUF"
+					}
+				]
+			}
+		]
+	},
+	{
+		"name": "LFM 2.5",
+		"brand": "Liquid AI",
+		"description": "Liquid AI's **fast local model** for reasoning and tool use.",
+		"details": "LFM 2.5 24B-A2B is the largest model in Liquid AI's LFM 2.5 family. It always reasons before answering. It is trained for agentic work and tool calling, with a 128K-token context and 16 languages. Liquid AI recommends pairing it with retrieval or web search for knowledge-heavy tasks. ",
+		"released": "2026-10",
+		"license": "LFM Open License 1.0",
+		"featured": true,
+		"sizes": [
+			{
+				"name": "LFM 2.5 24B-A2B",
+				"params": "24B-A2B",
+				"builds": [
+					{
+						"quant": "Q8_0",
+						"size": "25.5 GB",
+						"sizeBytes": 25493733408,
+						"repo": "ggml-org/LFM2.5-24B-A2B-GGUF"
+					},
+					{
+						"quant": "Q4_K_M",
+						"size": "14.5 GB",
+						"sizeBytes": 14526259232,
+						"repo": "ggml-org/LFM2.5-24B-A2B-GGUF"
+					}
+				]
+			}
+		]
+	},
+	{
+		"name": "LFM 3",
+		"brand": "Liquid AI",
+		"description": "Liquid AI's tiny **agent model** for assistants like OpenClaw and Hermes Agent, with a 256K-token context.",
+		"details": "LFM3-1.7B is the text model in Liquid AI's LFM3 family. It reasons before answering and is trained for local agents, tool calling, and structured outputs, with a 256K-token context and 16 languages. Liquid AI recommends pairing it with retrieval or web search for knowledge-heavy tasks, and doesn't recommend it for agentic coding or complex multi-step reasoning.",
+		"released": "2026-10",
+		"license": "LFM Open License 1.0",
+		"featured": false,
+		"sizes": [
+			{
+				"name": "LFM 3 1.7B",
+				"params": "1.7B",
+				"builds": [
+					{
+						"quant": "Q8_0",
+						"size": "1.8 GB",
+						"sizeBytes": 1846238464,
+						"repo": "ggml-org/LFM3-1.7B-GGUF"
+					},
+					{
+						"quant": "Q4_K_M",
+						"size": "1.1 GB",
+						"sizeBytes": 1099627776,
+						"repo": "ggml-org/LFM3-1.7B-GGUF"
+					}
+				]
+			}
+		]
+	},
+	{
+		"name": "LFM 3 Omni",
+		"brand": "Liquid AI",
+		"description": "Liquid AI's tiny **omni model** for text, images, and audio, from transcribing speech to asking about a photo.",
+		"details": "LFM3-Omni-2B is Liquid AI's first omni-modal model in the LFM3 family. One small model handles speech recognition, image understanding, and chat, and through llama.cpp's `/tts` endpoint it can also speak. It is built for on-device use.",
+		"released": "2026-10",
+		"license": "LFM Open License 1.0",
+		"featured": true,
+		"sizes": [
+			{
+				"name": "LFM 3 Omni 2B",
+				"params": "2B",
+				"vision": true,
+				"audio": true,
+				"goodFirstModel": true,
+				"builds": [
+					{
+						"quant": "Q8_0",
+						"size": "1.8 GB",
+						"sizeBytes": 1846240736,
+						"repo": "ggml-org/LFM3-Omni-2B-GGUF"
+					},
+					{
+						"quant": "Q4_K_M",
+						"size": "1.1 GB",
+						"sizeBytes": 1099630048,
+						"repo": "ggml-org/LFM3-Omni-2B-GGUF"
+					}
+				]
+			}
+		]
+	},
+	{
+		"name": "Flint",
+		"brand": "Recursive",
+		"description": "Recursive's **coding-agent model**: investigates codebases, fixes bugs, implements features, and writes tests.",
+		"details": "Flint is a mixture-of-experts model from Recursive with 39.8B total and about 2.5B active parameters, so it runs fast for its size. It supports reasoning and multi-turn tool use, with a 256K-token context. Text only.",
+		"released": "2026-10",
+		"license": "Apache 2.0",
+		"sizes": [
+			{
+				"name": "Flint 40B-A2.5B",
+				"params": "40B-A2.5B",
+				"builds": [
+					{
+						"quant": "Q8_0",
+						"size": "42.4 GB",
+						"sizeBytes": 42350359520,
+						"repo": "ggml-org/Flint-GGUF"
+					},
+					{
+						"quant": "Q4_K_M",
+						"size": "23.4 GB",
+						"sizeBytes": 23387911136,
+						"repo": "ggml-org/Flint-GGUF"
+					}
+				]
+			}
+		]
+	},
+	{
+		"name": "Inkling 2 Mini",
+		"brand": "Thinking Machines",
+		"description": "Thinking Machines Lab's **multimodal model for local agents**, with vision, tool use, and adjustable reasoning.",
+		"details": "Inkling 2 Mini is a mid-sized model from Thinking Machines Lab. It reasons before answering, with adjustable reasoning effort, and has a 1M-token context. The IQ4_NL build runs on a 32 GB Mac.",
+		"released": "2026-11",
+		"license": "Apache 2.0",
+		"featured": true,
+		"sizes": [
+			{
+				"name": "Inkling 2 Mini 26B-A3B",
+				"params": "26B-A3B",
+				"vision": true,
+				"builds": [
+					{
+						"quant": "Q8_0",
+						"size": "27.8 GB",
+						"sizeBytes": 27820099264,
+						"repo": "ggml-org/Inkling-2-Mini-GGUF",
+						"minEngine": "b12650"
+					},
+					{
+						"quant": "IQ4_NL",
+						"size": "17.6 GB",
+						"sizeBytes": 17627940768,
+						"repo": "ggml-org/Inkling-2-Mini-GGUF",
+						"minEngine": "b12650"
+					}
+				]
+			}
+		]
+	},
+	{
+		"name": "Qwen 4",
+		"brand": "Qwen",
+		"description": "Alibaba Qwen's best-in-class **multimodal model for coding agents**, supporting 1M context window and adjustable reasoning.",
+		"details": "Qwen 4 is the latest bleeding-edge model from Alibaba Qwen for local coding agents.",
+		"released": "2026-12",
+		"license": "Apache 2.0",
+		"featured": true,
+		"sizes": [
+			{
+				"name": "Qwen 4 35B-A3B",
+				"params": "35B-A3B",
+				"vision": true,
+				"builds": [
+					{
+						"quant": "Q8_0",
+						"size": "49.0 GB",
+						"sizeBytes": 49003965856,
+						"memBytes": 37483707808,
+						"repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+						"minEngine": "b12970"
+					},
+					{
+						"quant": "Q4_K_M",
+						"size": "32.9 GB",
+						"sizeBytes": 32897838496,
+						"memBytes": 21377580448,
+						"repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+						"minEngine": "b12970"
+					},
+					{
+						"quant": "Q2_K",
+						"size": "27.9 GB",
+						"sizeBytes": 27864673920,
+						"memBytes": 16344415872,
+						"repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+						"minEngine": "b12970"
+					}
+				]
+			}
+		]
+	},
+	{
+		"name": "EmbeddingGemma 2",
+		"brand": "Gemma",
+		"description": "Google's multimodal embedding model. Maps text, images, audio, and code into one shared vector space for search and retrieval.",
+		"released": "2026-10",
+		"license": "Apache 2.0",
+		"embedding": true,
+		"sizes": [
+			{
+				"name": "EmbeddingGemma 2",
+				"params": "740M",
+				"vision": true,
+				"audio": true,
+				"builds": [
+					{
+						"quant": "Q8_0",
+						"size": "310 MB",
+						"sizeBytes": 309855456,
+						"repo": "ggml-org/embeddinggemma-2-GGUF"
 					}
 				]
 			}

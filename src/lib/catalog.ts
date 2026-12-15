@@ -4,9 +4,11 @@
 import data from './catalog.json';
 
 // Vocabulary (shared with the apps):
-//   family — the named release line, e.g. "Gemma 3". Holds the shared metadata.
-//   size   — a parameter tier within a family, e.g. "Gemma 3 4B".
-//   build  — a downloadable quant of a size, e.g. that 4B at Q4.
+//   family — the named release line, e.g. "Gemma 4". Holds the shared metadata.
+//            A variant line is its own family ("GLM 5.3 Flash", "Ministral 3
+//            Reasoning"), so a family name is always the model's full name.
+//   size   — a parameter tier within a family, e.g. Gemma 4's "E4B".
+//   build  — a downloadable quant of a size, e.g. that E4B at Q4.
 // "brand" (e.g. "Gemma") and "publisher" (e.g. "Google") are attributes of a
 // family, not levels of their own. The data nests these strictly:
 // family → size → build.
@@ -22,18 +24,48 @@ export type Build = {
 	// Download size in bytes, as reported by the Hugging Face tree API
 	// (the sum of the build's GGUF files for split models).
 	sizeBytes?: number;
+	// Bytes of the build that load into memory, when that's less than
+	// `sizeBytes` -- some models have tensors llama.cpp reads from disk on
+	// demand instead of keeping resident (e.g. Qwen 3.8 Flash Next's
+	// per-layer token embeddings, ~29 GB in every quant; see `--lazy-mode`).
+	// The download size minus those tensors, from the GGUF tensor table.
+	// Absent means the whole download loads.
+	memBytes?: number;
 	repo: string;
+	// The oldest llama.cpp build that can run this build, as a tag (e.g.
+	// "b12650") -- set when a model needs engine support newer than what
+	// shipped apps may run (a new architecture, tokenizer, or quant type).
+	// The Mac app (0.49.0+) hides the build from its recommendations while
+	// its engine is older, so a model can be listed as soon as it's
+	// published. Absent means any engine.
+	minEngine?: string;
 };
 
 export type Size = {
-	name: string;
-	params?: string;
+	// Deprecated: the size's label, always `family.name + " " + params`. Kept
+	// only for shipped Windows app versions, which display it; consumers build
+	// the label from the family name and `params` instead (see `sizeLabel`).
+	// Remove once those versions are gone.
+	name?: string;
+	// The parameter count and nothing else, e.g. "E4B", "30B-A3B" -- variants
+	// ("Flash", "Reasoning") belong in the family name, not here.
+	params: string;
 	vision?: boolean;
+	// Whether this size takes audio input (speech, sounds) -- its projector has an
+	// audio encoder (`clip.has_audio_encoder`). Separate from `vision`: a projector
+	// can encode images, audio, or both. Absent means false.
+	audio?: boolean;
 	// Memory cap (in GB) for featuring, like Family.maxMemGb but for one size:
 	// consumers should not suggest this size on machines with more RAM than
 	// this (e.g. the small Gemma 4 E-series on 32 GB+ Macs). Absent means the
 	// family's cap (if any) applies.
 	maxMemGb?: number;
+	// Whether this size is the suggested starting point for newcomers: small
+	// enough to run on any supported machine, and a good first taste of local
+	// models. The apps badge it and list it first among their suggestions, so
+	// someone new doesn't have to choose. Meant for one size at a time; the
+	// website doesn't render it. Absent means false.
+	goodFirstModel?: boolean;
 	builds: Build[];
 };
 
@@ -53,15 +85,32 @@ export type Family = {
 	// "Gemma license"). Families whose sizes ship under different licenses
 	// list both (e.g. "Apache 2.0 / Modified MIT").
 	license: string;
+	// Whether the license forbids commercial use (e.g. CC BY-NC). An explicit
+	// flag rather than parsed from `license`, which is free-form display text.
+	// The website tags these on the models list, where people choose -- the
+	// license string alone ("CC BY-NC 4.0") doesn't read as a restriction to
+	// most visitors. Absent means false.
+	nonCommercial?: boolean;
 	// Whether this family is featured. Exposed in the published catalog API for
-	// consumers to highlight; the website doesn't surface it -- the homepage
-	// grid keeps its own handpicked list, so the two move independently.
-	// Absent means false.
+	// consumers to highlight (the app suggests these), and shown as starting
+	// points at the top of the website's models page. The homepage grid keeps
+	// its own handpicked list, so the two move independently. Absent means false.
 	featured?: boolean;
 	// Memory cap (in GB) for featuring: consumers should not suggest this family
 	// on machines with more RAM than this. Marks a family as a low-memory pick
-	// (e.g. Gemma 3 for 8 GB Macs). Absent means no cap.
+	// (e.g. a small family for 8 GB Macs). Absent means no cap.
 	maxMemGb?: number;
+	// Whether this is a decision model: it answers typed questions with a
+	// probability per option through llama.cpp's `/v1/systemone` endpoint,
+	// rather than chatting. The website lists these in their own section and
+	// says how to use them; the apps detect the kind from the GGUF itself, so
+	// they don't depend on this flag. Absent means false (a chat model).
+	decision?: boolean;
+	// Whether this is an embedding model: it turns input (text, and for some
+	// models images or audio) into vectors through `/v1/embeddings`, for
+	// search and retrieval, rather than chatting. Listed and explained like
+	// decision models, and likewise not read by the apps. Absent means false.
+	embedding?: boolean;
 	sizes: Size[];
 };
 
@@ -86,6 +135,11 @@ export function slugify(family: string): string {
 		.replace(/^-+|-+$/g, '');
 }
 
+// A size's full label, e.g. "Gemma 4 E4B": the family name plus the size.
+export function sizeLabel(family: Family, size: Size): string {
+	return `${family.name} ${size.params}`;
+}
+
 // The family for a given slug, or undefined if no family matches.
 export function familyBySlug(slug: string): Family | undefined {
 	return catalog.find((f) => slugify(f.name) === slug);
@@ -96,11 +150,15 @@ export function familyBySlug(slug: string): Family | undefined {
 export function releasedFor(f: Family): string {
 	const r = f.released;
 
-	if (!r) return '';
+	if (!r) {
+		return '';
+	}
 
 	const [y, m] = r.split('-').map(Number);
 
-	if (!y || !m) return '';
+	if (!y || !m) {
+		return '';
+	}
 
 	const month = [
 		'Jan',
@@ -124,7 +182,9 @@ export function releasedFor(f: Family): string {
 // matching what Hugging Face and Finder show) keeps the column comparable
 // at a glance, so sub-GB sizes render as fractions (e.g. "0.24 GB").
 export function displaySize(size: number | undefined): string {
-	if (!size) return '—';
+	if (!size) {
+		return '—';
+	}
 
 	const gb = size / 1e9;
 
@@ -145,15 +205,25 @@ const MAC_MEM_TIERS = [8, 16, 24, 32, 48, 64, 96, 128, 192, 256, 512, 768, 1024]
 // Mirrors the app's compatibility check (Model+Compatibility.swift):
 // budget = RAM × 0.75 − 2 GB overhead, and a build fits when
 // fileSize × 1.05 ≤ budget — so the website and the app never disagree.
+// Sized from `memBytes` when the build has one, since tensors left on disk
+// don't count against memory. The app doesn't read `memBytes` yet -- its
+// pre-download estimate uses the file size, and once a model is installed
+// it measures resident memory instead.
 export function minMemForBuild(b: Build): number | null {
-	if (!b.sizeBytes) return null;
+	const bytes = b.memBytes ?? b.sizeBytes;
 
-	const weightMb = (b.sizeBytes / 1_048_576) * 1.05;
+	if (!bytes) {
+		return null;
+	}
+
+	const weightMb = (bytes / 1_048_576) * 1.05;
 
 	for (const tier of MAC_MEM_TIERS) {
 		const budgetMb = tier * 1024 * 0.75 - 2048;
 
-		if (weightMb <= budgetMb) return tier;
+		if (weightMb <= budgetMb) {
+			return tier;
+		}
 	}
 
 	return null;
@@ -161,7 +231,8 @@ export function minMemForBuild(b: Build): number | null {
 
 // The family's entry bar: the smallest tier that runs *any* of its builds
 // (i.e. the smallest quant of the smallest size). A floor, not a guarantee
-// for the whole family — the list page renders it as "from N GB".
+// for the whole family — the models list renders it as "N GB+ memory" on each
+// row, and the homepage picks as "N GB of memory or more".
 export function minMemGB(f: Family): number | null {
 	const tiers = f.sizes
 		.flatMap((s) => s.builds)
@@ -180,7 +251,9 @@ const INSTALL_SCHEME = 'llama';
 export function deeplink(b: Build): string {
 	const params = new URLSearchParams({ repo: b.repo });
 
-	if (b.quant) params.set('quant', b.quant);
+	if (b.quant) {
+		params.set('quant', b.quant);
+	}
 
 	return `${INSTALL_SCHEME}://install?${params.toString()}`;
 }

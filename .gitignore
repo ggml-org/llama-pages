@@ -3,6 +3,7 @@ node_modules
 # Output
 .output
 /static/docs
+/static/og
 .vercel
 .netlify
 .wrangler
@@ -22,5 +23,3 @@ Thumbs.db
 # Vite
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
-# Playwright
-test-results

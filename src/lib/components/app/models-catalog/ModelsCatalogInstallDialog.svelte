@@ -21,40 +21,54 @@
 	// and the backdrop come for free, no dialog dependency needed.
 	import { Check, Copy, X } from '@lucide/svelte';
 	import { resolve } from '$app/paths';
-	import { type Build, cliCommand, displaySize, minMemForBuild, type Size } from '$lib/catalog';
+	import { type Build, cliCommand, displaySize, minMemForBuild } from '$lib/catalog';
 	import { MACOS_DOWNLOAD_URL } from '$lib/constants';
 	import { deviceInfo } from '$lib/stores/device/index.svelte';
 
-	// The build being installed plus its size (for the title), or null when the
-	// dialog is closed. Owned by the page (bindable) so closing the dialog
-	// clears it there too.
-	let { run = $bindable() }: { run: { build: Build; size: Size } | null } = $props();
+	// The build being installed plus its size's label (for the title), or null
+	// when the dialog is closed. Owned by the page (bindable) so closing the
+	// dialog clears it there too.
+	let { run = $bindable() }: { run: { build: Build; label: string } | null } = $props();
 
 	let dialog = $state<HTMLDialogElement | null>(null);
 
 	// Open/close the native dialog as `run` comes and goes.
 	$effect(() => {
-		if (!dialog) return;
+		if (!dialog) {
+			return;
+		}
 
-		if (run && !dialog.open) dialog.showModal();
+		if (run && !dialog.open) {
+			dialog.showModal();
+		}
 
-		if (!run && dialog.open) dialog.close();
+		if (!run && dialog.open) {
+			dialog.close();
+		}
 	});
 
 	// The byline under the title: quant, download size, and memory bar --
 	// the same facts as the table row, echoed so the dialog stands alone.
 	const byline = $derived.by(() => {
-		if (!run) return '';
+		if (!run) {
+			return '';
+		}
 
 		const parts = [];
 
-		if (run.build.quant) parts.push(run.build.quant.toUpperCase());
+		if (run.build.quant) {
+			parts.push(run.build.quant.toUpperCase());
+		}
 
-		if (run.build.sizeBytes) parts.push(displaySize(run.build.sizeBytes));
+		if (run.build.sizeBytes) {
+			parts.push(displaySize(run.build.sizeBytes));
+		}
 
 		const mem = minMemForBuild(run.build);
 
-		if (mem) parts.push(`requires ${mem} GB+ memory`);
+		if (mem) {
+			parts.push(`requires ${mem} GB+ memory`);
+		}
 
 		return parts.join(' · ');
 	});
@@ -92,7 +106,7 @@
 
 			<h2 class="text-[17px] font-semibold tracking-tight">
 				{deviceInfo.isMac ? 'Install' : 'Run'}
-				{run.size.name}
+				{run.label}
 			</h2>
 			{#if byline}
 				<p class="mt-1 text-[13px] text-muted-foreground tabular-nums">{byline}</p>
@@ -132,7 +146,7 @@
 				</a>
 
 				<p class="mt-5 text-[13px] text-muted-foreground">
-					Or use the <code class="rounded bg-muted px-1 py-0.5">llama</code> CLI:
+					Or use the <code class="mx-1 rounded bg-muted px-1 py-0.5 text-accent">llama</code> CLI:
 				</p>
 			{:else}
 				<p class="mt-5 text-[13px] text-muted-foreground">In your terminal:</p>
@@ -169,9 +183,7 @@
 				     is already the answer and a second install link only competes. -->
 				<p class="mt-1 text-[13px] text-muted-foreground">
 					Don’t have the CLI?
-					<a href={resolve('/')} class="text-foreground underline underline-offset-4"
-						>Install it first</a
-					>.
+					<a href={resolve('/')} class="text-foreground underline">Install it first</a>.
 				</p>
 			{/if}
 		</div>
