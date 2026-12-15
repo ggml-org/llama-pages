@@ -5,8 +5,8 @@ import { describeMarkdown } from '$lib/utils/describe';
 
 // Slugs of families that were renamed, mapped to their current slug, so old
 // links keep working. Slugs come from family names, so a rename moves the
-// page. The site is static on GitHub Pages (no server redirects), so each old
-// slug is prerendered as a page that redirects to the new one.
+// page. Since the site is static, we prerender each old slug as a page that
+// redirects to the new one.
 //
 // These three moved when "Flash" went from the size name into the family name,
 // so a family name is always the model's full name.

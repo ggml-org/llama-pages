@@ -1,34 +1,21 @@
 name: Deploy
 
 on:
-  # Runs on pushes targeting the default branch
   push:
     branches: ['master']
-
-  # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
-# Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
-# However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
 concurrency:
-  group: 'pages'
+  group: 'deploy'
   cancel-in-progress: false
 
-# Build and deploy are separate jobs because of a GitHub bug
-# (https://github.com/actions/deploy-pages/issues/451): for a moment after the upload, the
-# deploy step may not find the artifact. Starting a second job usually takes long enough for
-# it to show up. If a deploy still fails, use "Re-run failed jobs": that repeats only the
-# deploy. "Re-run all jobs" uploads a second artifact, and the deploy then refuses to pick one.
-#
-# Both jobs run on ggml-org's HF Jobs CPU runner: GitHub-hosted runners come from the org's
-# shared queue, where a 1-2 min deploy could wait 30-40 min to start. No Docker on it, so
-# these jobs must not use a `container:`.
 jobs:
-  build:
+  deploy:
+    if: github.ref == 'refs/heads/master'
     permissions:
       contents: read
-      pages: read
       id-token: write
+    # Use ggml-org's HF Jobs CPU runner to avoid the shared GitHub-hosted runner queue.
     runs-on: hf-jobs-cpu-upgrade:ubuntu26_04
     steps:
       - name: Checkout
@@ -42,19 +29,10 @@ jobs:
         run: npm ci
       - name: Build static site
         run: npm run build
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          # Upload static build output with index.html
-          path: './build'
       - uses: actions/setup-python@v7
-        if: github.ref == 'refs/heads/master'
         with:
           python-version: '3.13'
       - name: Deploy to Hugging Face
-        if: github.ref == 'refs/heads/master'
         shell: bash
         env:
           SPACE: ggml-org/Llama-website
@@ -65,17 +43,3 @@ jobs:
           printf '%s\n' '---' 'sdk: static' '---' > build/README.md
           export HF_OIDC_RESOURCE="spaces/$SPACE"
           hf upload "$SPACE" build/ . --type space --delete '*'
-
-  deploy:
-    needs: build
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: hf-jobs-cpu-upgrade:ubuntu26_04
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
