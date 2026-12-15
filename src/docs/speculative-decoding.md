@@ -1,8 +1,10 @@
 # Speculative Decoding
 
+In this guide we will talk about speculative decoding, internals, specific techniques and how you can find the best speculative decoding setup. If you aren't interested in internals, you can directly jump to end of this guide on [finding the best speculative decoding setup] to speed-up your generations.
+
 Large language models generate text one token at a time. For every new token, the model weights and the KV cache have to be read from memory. This makes decoding mostly memory-bandwidth-bound and difficult to parallelize. You can learn more about this at the conceptual guide on [prefill and decode](./prefill-vs-decode.md).
 
-Speculative decoding speeds up this process by asking a faster/smaller model to guess several tokens ahead. The large model then checks all those guesses in one forward pass. When the guesses are good, the large model produces several tokens for the cost of roughly one verification pass. When they are wrong, it rejects them and continues with a token sampled from its own distribution.
+Speculative decoding speeds up this process by asking a faster/smaller model or layers injected to the model to guess several tokens ahead. The large model then checks all those guesses in one forward pass. When the guesses are good, the large model produces several tokens for the cost of roughly one verification pass. When they are wrong, it rejects them and continues with a token sampled from its own distribution.
 
 The result is lossless: speculative decoding changes how tokens are generated, but not the probability distribution they are sampled from. Unlike quantization, it does not approximate the target model's weights.
 
@@ -42,7 +44,7 @@ correction distribution = normalize(max(0, p(x) - q(x)))
 
 This basically penalizes the tokens that target model doesn't like but drafter does, and favors the tokens that target model likes but drafter model doesn't like. You can see this visually below.
 
-[https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/speculative_decoding/correction-pool.png]
+![Correction](https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/speculative_decoding/correction-pool.png)
 
 With greedy decoding, verification is simpler: draft tokens are accepted while they match the tokens selected by the target model.
 
@@ -66,7 +68,7 @@ The main metric is the **draft acceptance rate**: `draft acceptance rate = accep
 
 A high acceptance rate is useful only if producing the drafts is cheap. A large drafter may predict the target model well while taking too long to provide a speed-up.
 
-Some techniques reuse parts of the target model and add trainable modules (like EAGLE), they have a smaller memory overhead.
+Some techniques reuse parts of the target model and add trainable modules, they have a smaller memory overhead.
 
 ## How many tokens should the drafter generate?
 
@@ -127,13 +129,26 @@ The maximum draft length is limited by the block size the draft model was traine
 
 Like EAGLE-3, a DFlash drafter is trained for a specific target model.
 
+### Multi-token Prediction (MTP)
+
+Multi-token Prediction can refer to two techniques used in different models, specifically Gemma-4 style **MTP drafter** and GLM-4.5/Qwen3.5/DeepSeekV3 style **MTP layers**. Both speculators predict multiple tokens and that's where the names come from. 
+
+Gemma 4 uses a separate small model with 4-layers, in which the drafter reuses target model's KV cache and input embeddings. It starts from the target model’s hidden states, then drafts tokens sequentially. For each next token, it feeds its projected hidden state back into the drafter. The target model verifies the drafted tokens in one forward pass, as in speculative decoding. It uses the target’s input embeddings and KV cache to propose tokens.
+
+MTP layers on the other hand, drafts candidate tokens with extra layers on top of target model. The MTP layers reuse the main model’s embeddings and output head. Every MTP layer drafts one token, so the number of candidates per step matches the checkpoint’s MTP layer count. If the model has 4 MTP layers the model drafts at most 4 tokens, and even if you request model to draft 6 tokens, it is capped to 4 tokens. Most models ship with single MTP layer (except for Mimo2, Hy3 and Step-3.5).
+
+You can see the difference between MTP layers and MTP drafters below.
+
+![MTP](https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/llama.cpp/mtp.png)
+
+
 ### n-gram 
 
 Some workloads contain long repeated sequences, especially code editing, summarization, and rewriting. An n-gram drafter can search the existing context for a matching token sequence and propose the tokens that followed it previously. 
 
 This does not require another model. It has low overhead, but it only helps when the continuation can be found or predicted from repeated patterns in the context. It is especially useful for cases like repetitive code, JSON etc.
 
-## Speculative decoding with llama.cpp
+## Speculative decoding with Llama
 
 Llama app (and llama.cpp) supports several speculative decoding implementations. It also downloads drafters automatically if the model drafter exists in the model repository, you can see Gemma-4 E2B with MTP below. It will also take care of serving when you click on the model to chat.
 
