@@ -1,5 +1,4 @@
-# Simple workflow for deploying static content to GitHub Pages
-name: Deploy static content to Pages
+name: Deploy static content to Pages and Hugging Face
 
 on:
   # Runs on pushes targeting the default branch
@@ -8,12 +7,6 @@ on:
 
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
-
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
-permissions:
-  contents: read
-  pages: write
-  id-token: write
 
 # Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
 # However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
@@ -27,11 +20,14 @@ concurrency:
 # it to show up. If a deploy still fails, use "Re-run failed jobs": that repeats only the
 # deploy. "Re-run all jobs" uploads a second artifact, and the deploy then refuses to pick one.
 #
-# Both jobs run on ggml-org's HF Jobs CPU runner: GitHub-hosted runners come from the org's
+# All jobs run on ggml-org's HF Jobs CPU runner: GitHub-hosted runners come from the org's
 # shared queue, where a 1-2 min deploy could wait 30-40 min to start. No Docker on it, so
 # these jobs must not use a `container:`.
 jobs:
   build:
+    permissions:
+      contents: read
+      pages: read
     runs-on: hf-jobs-cpu-upgrade:ubuntu26_04
     steps:
       - name: Checkout
@@ -55,6 +51,9 @@ jobs:
 
   deploy:
     needs: build
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -63,3 +62,32 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  deploy-space:
+    needs: build
+    if: github.ref == 'refs/heads/master'
+    permissions:
+      id-token: write
+    runs-on: hf-jobs-cpu-upgrade:ubuntu26_04
+    steps:
+      - name: Download the Pages artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: github-pages
+      - name: Prepare the static Space
+        run: |
+          mkdir build
+          tar -xf artifact.tar -C build
+          test -s build/index.html
+          printf '%s\n' '---' 'sdk: static' '---' > build/README.md
+      - name: Install the hf CLI
+        shell: bash
+        run: |
+          curl -LsSf https://hf.co/cli/install.sh | bash
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Deploy to Hugging Face
+        env:
+          SPACE: ggml-org/Llama-website
+        run: |
+          export HF_OIDC_RESOURCE="spaces/$SPACE"
+          hf upload "$SPACE" build/ . --type space --delete '*'
