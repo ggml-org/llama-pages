@@ -1,6 +1,6 @@
 # Speculative Decoding
 
-In this guide we will talk about speculative decoding, internals, specific techniques and how you can find the best speculative decoding setup. If you aren't interested in internals, you can directly jump to end of this guide on [finding the best speculative decoding setup] to speed-up your generations.
+In this guide we will talk about speculative decoding, internals, specific techniques and how you can find the best speculative decoding setup. If you aren't interested in internals, you can directly jump to end of this guide on [Improving drafter performance](#improving-drafter-performance) to speed-up your generations.
 
 Large language models generate text one token at a time. For every new token, the model weights and the KV cache have to be read from memory. This makes decoding mostly memory-bandwidth-bound and difficult to parallelize. You can learn more about this at the conceptual guide on [prefill and decode](./prefill-vs-decode.md).
 
@@ -19,7 +19,7 @@ One speculative decoding step looks like this:
 3. The candidates are accepted until the first rejected token.
 4. If a token is rejected, the target model samples a correction and a new round starts.
 
-So we do not do multiple passes with a large model, but do smaller multiple passes and a single pass with LLM and save up on LLM inference. 
+So we do not do multiple passes with a large model, but do smaller multiple passes and a single pass with LLM and save up on LLM inference.
 For example, for the input "the cat", the drafter can propose "sat on my lap". The target model can accept `sat` and `on`, reject `my`, and sample a correction. Tokens after the rejection are discarded because they were generated from a continuation that is no longer valid. The target model also samples one additional token when every draft token is accepted. This means a round with four draft tokens can add up to five tokens to the output. You can see this illustrated below.
 
 ![speculative decoding](https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/speculative_decoding/speculative-decoding.png)
@@ -34,9 +34,7 @@ For a draft token `x`, the acceptance probability is:
 acceptance probability = min(1, p(x) / q(x))
 ```
 
-If the target model assigns at least as much probability to the token as the drafter does, the token is always accepted. Otherwise, it is accepted some of the time.
-
-When a token is rejected, the correction is sampled from the normalized positive difference between the two distributions:
+If the target model assigns at least as much probability to the token as the drafter does, the token is always accepted. Otherwise, it is accepted some of the time. When a token is rejected, the correction is sampled from the normalized positive difference between the two distributions:
 
 ```text
 correction distribution = normalize(max(0, p(x) - q(x)))
@@ -64,7 +62,7 @@ Speculative decoding is most useful when the target model is large, decoding is 
 
 Speculative decoding saves target-model memory bandwidth, but it introduces new work and often uses more memory as the drafter needs its own weights and KV cache. The target model also has to verify candidates that are later discarded. If the drafter is slow or predicts poorly, this overhead can be larger than the saved target-model work.
 
-The main metric is the **draft acceptance rate**: `draft acceptance rate = accepted draft tokens / generated draft tokens`. 
+The main metric is the **draft acceptance rate**: `draft acceptance rate = accepted draft tokens / generated draft tokens`.
 
 A high acceptance rate is useful only if producing the drafts is cheap. A large drafter may predict the target model well while taking too long to provide a speed-up.
 
@@ -97,14 +95,15 @@ The two models must use a compatible tokenizer, and the draft model should be tr
 
 ### EAGLE
 
-EAGLE series of speculative decoding is one of the most popular methods today. EAGLE is based on the idea that the full passes on target model to generate the next token are too expensive. Let's say we have the token "sat", "sat" is passed through LLM embeddings → all transformer layers → we get features for sat (f(sat)), this is passed to LM head, we get "on". After transformer layers we get exact feature for the next token, which we pass to LM head to decode. 
+EAGLE series of speculative decoding is one of the most popular methods today. EAGLE is based on the idea that the full passes on target model to generate the next token are too expensive. Let's say we have the token "sat", "sat" is passed through LLM embeddings → all transformer layers → we get features for sat (f(sat)), this is passed to LM head, we get "on". After transformer layers we get exact feature for the next token, which we pass to LM head to decode.
 
-EAGLE drafter consists of a module that consists of three parts: 
+EAGLE drafter consists of a module that consists of three parts:
+
 1. Target model's embedding layer
 2. Trainable EAGLE autoregression head
 3. Target model's language modelling head
 
-With EAGLE drafter, above process becomes: f(cat) + embedding("sat") → small EAGLE autoregression head → EAGLE's features for "sat" (f̂(sat)) → target model LM head → "on". EAGLE simply tries to estimate the features and tries to make it as similar as possible to target LLM's features, so it can discard the transformer layers from the generation process. 
+With EAGLE drafter, above process becomes: f(cat) + embedding("sat") → small EAGLE autoregression head → EAGLE's features for "sat" (f̂(sat)) → target model LM head → "on". EAGLE simply tries to estimate the features and tries to make it as similar as possible to target LLM's features, so it can discard the transformer layers from the generation process.
 
 EAGLE uses features from previous token and embedding from current token to predict features for the current token to pass to LM head. The second trick with the drafter model is that it actually predicts a tree of multiple generations, and target model evaluates the tree in one forward pass and discards paths.
 
@@ -112,7 +111,7 @@ EAGLE uses features from previous token and embedding from current token to pred
 
 ![EAGLE verification](https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/speculative_decoding/eagle-verification.png)
 
-Latest update to EAGLE is EAGLE-3. Compared to EAGLE, EAGLE-3 no longer has to reproduce target's hidden features. Let's take the token "cat", it takes multiple hidden states for the word "cat" from target model, combines them into `g(cat)`. This `g(cat)`, combined with embedding for the word "sat", is passed to EAGLE-3 drafter to produce another hidden vector (`a(sat)`), passed to LM head to predict "on". So pipeline is `g(cat) + embedding(sat) → EAGLE-3 drafter → a(sat) → LM head → proposed token "on"`. 
+Latest update to EAGLE is EAGLE-3. Compared to EAGLE, EAGLE-3 no longer has to reproduce target's hidden features. Let's take the token "cat", it takes multiple hidden states for the word "cat" from target model, combines them into `g(cat)`. This `g(cat)`, combined with embedding for the word "sat", is passed to EAGLE-3 drafter to produce another hidden vector (`a(sat)`), passed to LM head to predict "on". So pipeline is `g(cat) + embedding(sat) → EAGLE-3 drafter → a(sat) → LM head → proposed token "on"`.
 These hidden states contain more information than token IDs alone, which can improve the acceptance rate for a drafter of the same size. EAGLE-3 drafter still creates a tree, similarly to EAGLE.
 
 EAGLE/EAGLE-3 drafters are trained for a specific target model, so use a drafter released for the exact model checkpoint and quant.
@@ -121,36 +120,41 @@ EAGLE/EAGLE-3 drafters are trained for a specific target model, so use a drafter
 
 DFlash replaces sequential autoregressive drafting with a small block-diffusion model which is much faster compared to other techniques that use autoregressive generation like EAGLE-3.
 
-It is very similar to EAGLE-3, it uses target model's embeddings and LM head. Given an input text, let's say "The answer is", the target model generates the token "42", which the authors call "anchor". This is concatenated with mask tokens as many as the number of draft tokens to be generated: `[42, MASK, MASK, MASK, ...]` as a placeholder.  At the same time, hidden states from several layers of the target model are concatenated, converted into K/V and injected to drafter layers. This gives rich representations draft model can work with. Then input is passed through the target embedding → drafter → target LM head, outputting tokens. You can see the entire process visualized below.
+It is very similar to EAGLE-3, it uses target model's embeddings and LM head. Given an input text, let's say "The answer is", the target model generates the token "42", which the authors call "anchor". This is concatenated with mask tokens as many as the number of draft tokens to be generated: `[42, MASK, MASK, MASK, ...]` as a placeholder. At the same time, hidden states from several layers of the target model are concatenated, converted into K/V and injected to drafter layers. This gives rich representations draft model can work with. Then input is passed through the target embedding → drafter → target LM head, outputting tokens. You can see the entire process visualized below.
 
-![DFlash](https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/speculative_decoding/dflash.png) 
+![DFlash](https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/speculative_decoding/dflash.png)
 
-The maximum draft length is limited by the block size the draft model was trained with.
+The maximum draft length is limited by the block size the draft model was trained with. For instance, if the block size is 8, number of draft tokens is capped to 7.
 
-Like EAGLE-3, a DFlash drafter is trained for a specific target model.
+In DFlash, every MASK is predicted independently. If the first token is "Surely," for which the drafter predicts "it's alright" and "no worries" as possible predictions, first MASK top candidate generations are "it's" and "no", and second MASK is "alright" and "worries". DFlash applies argmax to most possible tokens, which can lead to drafter picking "it's worries", which leads to rejection. DFlash2 extends DFlash by wrapping it with convolutions and adopting top-K pairwise candidate selector, which addresses this issue. DFlash2 scores adjacent pair of tokens for coherence. The score depends on how much drafter liked a token, and how well that token follows the previous token. Then, these paths of tokens with precomputed scores are walked sequentially for final generation.
+
+DSpark extends DFlash to address the same issue by employing a Markov head. Instead of picking each slot completely parallel and independently, DSpark injects dependency among draft tokens.  After picking token at MASK−1, it looks up a small rank-𝑅 vector `W1[prev]`, projects it to vocabulary logits via `W2`, and adds that bias to the next slot's base logits. Once MASK-1 picks "it's", this bias boosts "alright" and pushes down "worries". On top of this, DSpark prunes draft tokens predicted with probability below a certain threshold, which reduces number of tokens sent to target model for verification (that were going to be rejected by target model anyway). This confidence is predicted by applying sigmoid on draft hidden state multiplied by previous token's Markov embedding. The tokens that come after the first token with low probability are discarded, instead of calculating this for every draft token, just like speculative verification. This boost throughput as target model checks less tokens.
+
+You can see how DFlash2 and DSpark compares to each other below.
+
+![DSpark and DFlash](https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/llama.cpp/dspark-dflash.png)
 
 ### Multi-token Prediction (MTP)
 
-Multi-token Prediction can refer to two techniques used in different models, specifically Gemma-4 style **MTP drafter** and GLM-4.5/Qwen3.5/DeepSeekV3 style **MTP layers**. Both speculators predict multiple tokens and that's where the names come from. 
+Multi-token Prediction can refer to two techniques used in different models, specifically Gemma-4 style **MTP drafter** and GLM-4.5/Qwen3.5/DeepSeekV3 style **MTP layers**. Both speculators predict multiple tokens and that's where the names come from.
 
-Gemma 4 uses a separate small model with 4-layers, in which the drafter reuses target model's KV cache and input embeddings. It starts from the target model’s hidden states, then drafts tokens sequentially. For each next token, it feeds its projected hidden state back into the drafter. The target model verifies the drafted tokens in one forward pass, as in speculative decoding. It uses the target’s input embeddings and KV cache to propose tokens.
+Gemma 4 uses a separate small model with 4-layers, in which the drafter reuses target model's KV cache and input embeddings. It starts from the target model’s hidden states, then drafts tokens sequentially. For each next token, it feeds its projected hidden state back into the drafter. The target model verifies the drafted tokens in one forward pass, as in speculative decoding. 
 
-MTP layers on the other hand, drafts candidate tokens with extra layers on top of target model. The MTP layers reuse the main model’s embeddings and output head. Every MTP layer drafts one token, so the number of candidates per step matches the checkpoint’s MTP layer count. If the model has 4 MTP layers the model drafts at most 4 tokens, and even if you request model to draft 6 tokens, it is capped to 4 tokens. Most models ship with single MTP layer (except for Mimo2, Hy3 and Step-3.5).
+MTP layers on the other hand, draft candidate tokens with extra layers on top of target model. The MTP layers reuse the main model’s embeddings and output head. MTP layers can come in either a single layer or multiple layers. Most models ship with single MTP layer (except for Mimo2, Hy3 and Step-3.5). For cases where there's more than one MTP layer, every MTP layer drafts one token, so the number of candidates per step matches the checkpoint’s MTP layer count. If the model has 4 MTP layers the model drafts at most 4 tokens, and even if you request model to draft 6 tokens, it is capped to 4 tokens. 
 
 You can see the difference between MTP layers and MTP drafters below.
 
 ![MTP](https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/llama.cpp/mtp.png)
 
+### n-gram
 
-### n-gram 
-
-Some workloads contain long repeated sequences, especially code editing, summarization, and rewriting. An n-gram drafter can search the existing context for a matching token sequence and propose the tokens that followed it previously. 
+Some workloads contain long repeated sequences, especially code editing, summarization, and rewriting. An n-gram drafter can search the existing context for a matching token sequence and propose the tokens that followed it previously.
 
 This does not require another model. It has low overhead, but it only helps when the continuation can be found or predicted from repeated patterns in the context. It is especially useful for cases like repetitive code, JSON etc.
 
 ## Speculative decoding with Llama
 
-Llama app (and llama.cpp) supports several speculative decoding implementations. It also downloads drafters automatically if the model drafter exists in the model repository, you can see Gemma-4 E2B with MTP below. It will also take care of serving when you click on the model to chat.
+Llama app (and llama.cpp) supports several speculative decoding implementations. When you download a model, Llama downloads drafters automatically if the model drafter exists in the model repository, you can see Gemma-4 E2B with MTP below. It will also take care of serving when you click on the model to chat.
 
 ![Llama App Drafter](https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/speculative_decoding/llama-app-drafter.png)
 
@@ -158,11 +162,11 @@ Most drafter models are inside target model GGUF repositories, they are also tra
 
 ![Speculator GGUFs](https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/speculative_decoding/gguf-drafter.png)
 
+To use `llama serve` to serve models with drafters, you can pass in speculative decoding specific parameters:
 
-To use `llama serve` to serve models with drafters, you can pass in speculative decoding specific parameters: 
 - `--spec-type` is drafter type, `draft-eagle3`, `draft-dflash`, `draft-dspark`, `draft-mtp`. You can access the full list of the supported methods [here](https://github.com/ggml-org/llama.cpp/resolve/master/docs/speculative.md#general-speculative-parameters)
-- `--spec-draft-n-max` number of tokens drafter can generate. For DFlash and DSpark it is clamped to the draft model's trained block size. 
-- `hfd` if the drafter is separately stored in another repository, pass repo ID with this parameter.
+- `--spec-draft-n-max` number of tokens drafter can generate. For DFlash and DSpark it is clamped to the draft model's trained block size - 1.
+- `-hfd` if the drafter is separately stored in another repository, pass repo ID with this parameter.
 
 For DFlash, load the target and draft repositories, select the DFlash implementation, and set the maximum number of draft tokens:
 
@@ -183,8 +187,15 @@ llama serve \
   --spec-draft-n-max 3
 ```
 
-## Improving performance
+## Improving drafter performance
 
-- Use a drafter built for the exact target model. A mismatched drafter will have a low acceptance rate or may be incompatible.
-- Do not maximize for number of drafted tokens. Longer drafts increase discarded tokens.
-- Watch both acceptance rate and throughput.
+Drafter performance gains and overall throughput depends on a few things:
+
+- **Compute-to-bandwidth ratio of the hardware:** If your hardware is bandwidth starved compared to compute, the LLM inference will be bottlenecked by bandwidth. Speculative decoding is especially useful in this type of setup as it shortens the time spent on bandwidth.
+- **Drafter performance:** If the drafted tokens are constantly getting rejected by the target model, the target model will constantly generate corrections, on top of small model generating draft tokens, making inference even slower than only target model inference. If the acceptance rate is low, then the gains from drafter will be less.
+- **Your use case:** If your use case is something that drafter model wasn't trained on, the generations by drafter model will be less correct, leading to lower acceptance rates.
+- **Number of draft tokens:** The acceptance rate drops as number of draft tokens increase. Optimal number of draft tokens (that lead to best throughput) also depends on hardware.
+
+On top of this, as the total number of maximum new tokens increase, the throughput and gains vary. This is due to how the generations are more predictable early on (e.g. "hmm let me think about it.." is an easy opener guessed easily by drafter model). This also overlaps with how your use case domain might be different from the domain drafter is trained on.
+
+Specbench is a simple CLI tool built on top of llama.cpp to find optimal drafter setup. With specbench, you can try different drafters, different number of tokens, different datasets on your hardware. Every drafting technique is different, specbench determines the range of the number of draft tokens based on drafter type and configuration. Check it out [here](https://github.com/merveenoyan/specbench) for more information.
