@@ -1,4 +1,4 @@
-name: Deploy static content to Pages and Hugging Face
+name: Deploy
 
 on:
   # Runs on pushes targeting the default branch
@@ -49,6 +49,10 @@ jobs:
         with:
           # Upload static build output with index.html
           path: './build'
+      - uses: actions/setup-python@v7
+        if: github.ref == 'refs/heads/master'
+        with:
+          python-version: '3.13'
       - name: Deploy to Hugging Face
         if: github.ref == 'refs/heads/master'
         shell: bash
