@@ -64,22 +64,40 @@ The cache keeps the experts that are used both recently and often, so an expert 
 
 ## Turning on the MoE cache
 
-Keep the experts on the host with `-cmoe` (or `-ncmoe N` for the first N layers only), and give the cache a size in MiB. For example, with Qwen 4:
+Add `--moe-cache-fit`. For example, with Qwen 4:
+
+```sh
+llama serve -hf ggml-org/Qwen4-35B-A3B-GGUF:Q4_K_M --moe-cache-fit
+```
+
+This flag needs llama.cpp `b13435` or newer. On an older build, [set the cache by hand](#setting-the-cache-by-hand).
+
+When the model loads, llama.cpp looks at the free memory and picks the settings for you:
+
+- **The model fits in VRAM:** nothing to do, all the experts stay on the GPU and the cache is not used.
+- **It does not fit:** the experts stay on the host, and the cache takes the VRAM that is left after the rest of the model, the context and a safety margin.
+
+It also picks the batch sizes, since larger ones make prompt processing faster, and the load mode. Any argument that you give yourself is kept.
+
+The log shows each choice and the reason for it, then a `same as:` line with the equivalent arguments. Copy them if you want to start from there and tune by hand.
+
+### Setting the cache by hand
+
+Keep the experts on the host with `-cmoe` (or `-ncmoe N` for the first N layers only), and give the cache a size in MiB:
 
 ```sh
 llama serve -hf ggml-org/Qwen4-35B-A3B-GGUF:Q4_K_M -cmoe --moe-cache-mib 3000
 ```
 
-Qwen 4 35B-A3B uses about 3B of its 35B parameters per token, so the experts are most of the 33 GB file. With `-cmoe` they stay in RAM, and a 3000 MiB cache keeps the hot ones on the GPU, next to the rest of the model.
-
 | Flag                      | Default | What it does                                                                                             |
 | ------------------------- | ------- | -------------------------------------------------------------------------------------------------------- |
+| `--moe-cache-fit`         | off     | Pick the arguments that are not given, see above                                                         |
 | `--moe-cache-mib N`       | `0`     | VRAM cache size in MiB (`0` = disabled). With several GPUs, it is split among them like the layers       |
 | `--moe-cache-cpu-share F` | `0`     | Share (0 to 1) of the cache misses that the CPU computes from the host experts instead of uploading them |
 
-A good starting point for `--moe-cache-mib` is **about 10% of the total expert size**. A bigger cache gives a higher hit rate. `--fit` takes the cache into account and keeps fewer whole expert layers on the GPU.
+A bigger cache gives a higher hit rate, so give it the VRAM that you can spare.
 
-`--moe-cache-cpu-share` helps when the CPU reads the host experts faster than the GPU can upload them, for example with fast RAM, a PCIe 4 link, or experts that are not pinned. With pinned experts, the upload already runs at the full speed of the link, so the CPU share often does not help.
+`--moe-cache-cpu-share` helps when the CPU reads the host experts faster than the GPU can upload them, for example with fast RAM, a PCIe 4 link, or experts that are not pinned. With pinned experts, the upload already runs at the full speed of the link, so the CPU share often does not help. `--moe-cache-fit` leaves it at 0, because the best value depends on the machine: see [Tuning the CPU share](#tuning-the-cpu-share).
 
 For benchmarks on different machines, see the [MoE cache PR](https://github.com/ggml-org/llama.cpp/pull/29887) and its comments.
 
@@ -140,7 +158,7 @@ Why not let mmap do it? Through mmap, an expert that is not in RAM is read one p
 For example, Qwen 4 at Q8_0 is a 49 GB file. On a machine with 32 GB of RAM, its experts do not fit in memory, so the same command streams them from the disk:
 
 ```sh
-llama serve -hf ggml-org/Qwen4-35B-A3B-GGUF:Q8_0 -cmoe --moe-cache-mib 4000
+llama serve -hf ggml-org/Qwen4-35B-A3B-GGUF:Q8_0 --moe-cache-fit
 ```
 
 The output is the same as with mmap. The direct I/O path covers the cache misses during generation and the experts uploaded for prompt processing. For measurements, see the [direct I/O PR](https://github.com/ggml-org/llama.cpp/pull/33698) and its comments.
@@ -154,7 +172,8 @@ To check that it is on, look for these lines in the log at load time (the sizes 
 
 A few things to know:
 
-- **Linux and Windows only.** On other platforms, macOS included, the experts are read through mmap.
+- **Works on Linux, Windows and macOS.**
+- **Integrated GPUs need the arguments by hand.** On a GPU that llama.cpp reports as integrated (DGX Spark for example, but not Apple Silicon), `--moe-cache-fit` changes nothing when the model is larger than RAM. Use `-cmoe --moe-cache-mib N -lm mmap` there.
 - **Use a fast local NVMe SSD.** The disk speed sets the speed of every miss. A network disk is much slower.
 - **Close to the limit, mmap is faster.** When the model is only a bit larger than RAM, the page cache still holds most of the experts that generation uses. That is why direct I/O only kicks in above 1.2 times the available memory.
 - **Force it on or off** with `LLAMA_MOE_CACHE_DIRECT_IO=1` or `LLAMA_MOE_CACHE_DIRECT_IO=0`.
@@ -176,9 +195,9 @@ The GPU uploads pinned (page-locked) memory much faster than regular memory, so 
 
 Pinned experts are uploaded straight from RAM and never go through direct I/O. Only the rest (the unpinned memory-mapped experts) counts toward the 1.2 times limit above.
 
-## Picking the cache size
+## Tuning the CPU share
 
-The llama.cpp repository has a script that measures your machine and recommends `--moe-cache-mib` and `--moe-cache-cpu-share`. Put it in front of your usual server command:
+`--moe-cache-fit` does not measure the speed of your machine. The llama.cpp repository has a script that does, and recommends `--moe-cache-cpu-share` along with `--moe-cache-mib`. It is worth a try when the cache holds less than half of the experts (the log of `--moe-cache-fit` tells you). Put it in front of your usual server command:
 
 ```sh
 python3 scripts/moe-cache-tune.py -- llama-server -m model.gguf -cmoe -t 8 -c 32768
