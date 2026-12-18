@@ -158,7 +158,7 @@ Llama app (and llama.cpp) supports several speculative decoding implementations.
 
 ![Llama App Drafter](https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/speculative_decoding/llama-app-drafter.png)
 
-Most drafter models are inside target model GGUF repositories, they are also trained by model authors. On the GGUF hardware compatibility tab there's drafter types and the memory they require.
+Most drafter models are inside their target model GGUF repositories, and are trained by the model authors. The GGUF hardware compatibility tab shows them as well as the memory they require.
 
 ![Speculator GGUFs](https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/speculative_decoding/gguf-drafter.png)
 
