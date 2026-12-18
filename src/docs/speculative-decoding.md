@@ -40,7 +40,7 @@ If the target model assigns at least as much probability to the token as the dra
 correction distribution = normalize(max(0, p(x) - q(x)))
 ```
 
-This basically penalizes the tokens that target model doesn't like but drafter does, and favors the tokens that target model likes but drafter model doesn't like. You can see this visually below.
+This basically penalizes the tokens the target model doesn't like but the drafter does, and favors the tokens the target model likes but the drafter doesn't. You can see this visually below.
 
 ![Correction](https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/speculative_decoding/correction-pool.png)
 
