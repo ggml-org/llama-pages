@@ -38,6 +38,9 @@
     - local: prefill-vs-decode
       title: Prefill vs Decode
       description: The two phases of LLM inference, and why they hit different limits.
+    - local: speculative-decoding
+      title: Speculative Decoding (Drafters)
+      description: Learn how you can speed up inference for a small memory cost.
     - local: moe-cache
       title: MoE cache (RAM + disk)
       description: Run MoE models larger than your RAM by streaming experts from disk.
