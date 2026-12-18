@@ -192,7 +192,7 @@ llama serve \
 Drafter performance gains and overall throughput depends on a few things:
 
 - **Compute-to-bandwidth ratio of the hardware:** If your hardware is bandwidth starved compared to compute, the LLM inference will be bottlenecked by bandwidth. Speculative decoding is especially useful in this type of setup as it shortens the time spent on bandwidth.
-- **Drafter performance:** If the drafted tokens are constantly getting rejected by the target model, the target model will constantly generate corrections, on top of small model generating draft tokens, making inference even slower than only target model inference. If the acceptance rate is low, then the gains from drafter will be less.
+- **Drafter performance:** If the drafted tokens are constantly getting rejected by the target model, inference may even become slower because of the overhead to generate the draft tokens. The lower the acceptance rate, the less gains from the drafter.
 - **Your use case:** If your use case is something that drafter model wasn't trained on, the generations by drafter model will be less correct, leading to lower acceptance rates.
 - **Number of draft tokens:** The acceptance rate drops as number of draft tokens increase. Optimal number of draft tokens (that lead to best throughput) also depends on hardware.
 
