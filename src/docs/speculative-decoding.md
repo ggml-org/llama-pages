@@ -154,7 +154,7 @@ This does not require another model. It has low overhead, but it only helps when
 
 ## Speculative decoding with Llama
 
-Llama app (and llama.cpp) supports several speculative decoding implementations. When you download a model, Llama downloads drafters automatically if the model drafter exists in the model repository, you can see Gemma-4 E2B with MTP below. It will also take care of serving when you click on the model to chat.
+Llama app (and llama.cpp) supports several speculative decoding implementations. When you download a model, Llama downloads drafters automatically if the model drafter exists in the model repository. You can see Gemma-4 E2B running with an MTP drafter below.
 
 ![Llama App Drafter](https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/speculative_decoding/llama-app-drafter.png)
 
