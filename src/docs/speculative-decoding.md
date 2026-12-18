@@ -162,7 +162,9 @@ Most drafter models are inside target model GGUF repositories, they are also tra
 
 ![Speculator GGUFs](https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/speculative_decoding/gguf-drafter.png)
 
-To use `llama serve` to serve models with drafters, you can pass in speculative decoding specific parameters:
+### On the command line
+
+If you prefer using `llama serve` on the command line, you can pass in speculative decoding specific parameters in order to serve models with drafters:
 
 - `--spec-type` is drafter type, `draft-eagle3`, `draft-dflash`, `draft-dspark`, `draft-mtp`. You can access the full list of the supported methods [here](https://github.com/ggml-org/llama.cpp/resolve/master/docs/speculative.md#general-speculative-parameters)
 - `--spec-draft-n-max` number of tokens drafter can generate. For DFlash and DSpark it is clamped to the draft model's trained block size - 1.
