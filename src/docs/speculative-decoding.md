@@ -87,7 +87,7 @@ This is why more draft tokens do not automatically mean more speed. Start with a
 
 We will go through each drafting approach. How you can use drafter models in Llama.cpp or Llama app is given in the next section.
 
-### Initial speculative decoding
+### Classical speculative decoding methods
 
 Classical speculative decoding uses a smaller language model. It generates candidate tokens one at a time, then the target model verifies them as a batch.
 
