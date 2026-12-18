@@ -28,28 +28,6 @@ For example, for the input "the cat", the drafter can propose "sat on my lap". T
 
 ![speculative decoding](https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/speculative_decoding/speculative-decoding.png)
 
-## Why the output stays the same
-
-Let's call the drafter's token probability distribution `q(x)` and the target model's distribution `p(x)`.
-
-For a draft token `x`, the acceptance probability is:
-
-```text
-acceptance probability = min(1, p(x) / q(x))
-```
-
-If the target model assigns at least as much probability to the token as the drafter does, the token is always accepted. Otherwise, it is accepted some of the time. When a token is rejected, the correction is sampled from the normalized positive difference between the two distributions:
-
-```text
-correction distribution = normalize(max(0, p(x) - q(x)))
-```
-
-This basically penalizes the tokens the target model doesn't like but the drafter does, and favors the tokens the target model likes but the drafter doesn't. You can see this visually below.
-
-![Correction](https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/speculative_decoding/correction-pool.png)
-
-With greedy decoding, verification is simpler: draft tokens are accepted while they match the tokens selected by the target model.
-
 ## Why speculative decoding can be faster
 
 During normal decoding, generating eight tokens requires eight sequential target-model passes. The model weights are read for every token the model generates, which causes a lot of back and forth reading from memory (bandwidth bound).
