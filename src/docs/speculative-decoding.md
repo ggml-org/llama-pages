@@ -1,6 +1,6 @@
-# Speculative Decoding
+# Speculative Decoding (Drafters)
 
-In this guide we will talk about speculative decoding, internals, specific techniques and how you can find the best speculative decoding setup. If you aren't interested in internals, you can directly jump to end of this guide on [Improving drafter performance](#improving-drafter-performance) to speed-up your generations.
+In this guide we will talk about speculative decoding and drafter models, specific techniques and how you can find the best speculative decoding setup. If you aren't interested in internals, you can directly jump to end of this guide on [Improving drafter performance](#improving-drafter-performance) to speed-up your generations.
 
 Large language models generate text one token at a time. For every new token, the model weights and the KV cache have to be read from memory. This makes decoding mostly memory-bandwidth-bound and difficult to parallelize. You can learn more about this at the conceptual guide on [prefill and decode](./prefill-vs-decode.md).
 
