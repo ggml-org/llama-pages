@@ -8,6 +8,8 @@ Speculative decoding speeds up this process by asking a faster/smaller model or 
 
 The result is lossless: speculative decoding changes how tokens are generated, but not the probability distribution they are sampled from. Unlike quantization, it does not approximate the target model's weights.
 
+<video autoplay loop muted playsinline src="https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/llama.cpp/dflash-realtime.mp4"></video>
+
 ## Draft, verify, correct
 
 Speculative decoding pairs the main model, called the **target model**, with a faster **drafter** (or assistant). The drafter is often a much smaller model.
