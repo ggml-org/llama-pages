@@ -10,7 +10,7 @@ The result is lossless: speculative decoding changes how tokens are generated, b
 
 <video autoplay loop muted playsinline src="https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/llama.cpp/dflash-realtime.mp4"></video>
 
-You can find speculative decoding drafter models either in their target model repositories or as separate repositories you can filter for [here](https://huggingface.co/models?base_model_relation=drafter&sort=trending).
+You can find speculative decoding drafter models either in their target model repositories or as separate repositories [on the Hub](https://huggingface.co/models?base_model_relation=drafter&sort=trending).
 
 ## Draft, verify, correct
 
