@@ -167,7 +167,7 @@ Most drafter models are inside their target model GGUF repositories, and are tra
 If you prefer using `llama serve` on the command line, you can pass in speculative decoding specific parameters in order to serve models with drafters:
 
 - `--spec-type` is drafter type, `draft-eagle3`, `draft-dflash`, `draft-dspark`, `draft-mtp`. You can access the full list of the supported methods [here](https://github.com/ggml-org/llama.cpp/resolve/master/docs/speculative.md#general-speculative-parameters). This is required if you pass a target repo that contains a drafter, and not required for the case you specify a separate drafter repository with `-hfd`.
-- `--spec-draft-n-max` number of tokens drafter can generate. For DFlash and DSpark it is clamped to the draft model's trained block size - 1.
+- `--spec-draft-n-max` number of tokens the drafter can generate. For DFlash and DSpark it is clamped to the draft model's trained block size - 1.
 - `-hfd` if the drafter is separately stored in another repository, pass repo ID with this parameter.
 
 For DFlash, load the target and draft repositories, select the DFlash implementation, and set the maximum number of draft tokens:
