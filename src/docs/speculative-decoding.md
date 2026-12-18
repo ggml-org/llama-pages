@@ -195,7 +195,7 @@ Drafter performance gains and overall throughput depends on a few things:
 
 - **Compute-to-bandwidth ratio of the hardware:** If your hardware is bandwidth starved compared to compute, the LLM inference will be bottlenecked by bandwidth. Speculative decoding is especially useful in this type of setup as it shortens the time spent on bandwidth.
 - **Drafter performance:** If the drafted tokens are constantly getting rejected by the target model, inference may even become slower because of the overhead to generate the draft tokens. The lower the acceptance rate, the less gains from the drafter.
-- **Your use case:** If your use case is something that drafter model wasn't trained on, the generations by drafter model will be less correct, leading to lower acceptance rates.
+- **Your use case:** If your use case is something the drafter model wasn't trained on, the generations by the drafter model will be less correct, leading to lower acceptance rates.
 - **Number of draft tokens:** The acceptance rate drops as the number of draft tokens increases. The optimal number of draft tokens (leading to the best throughput) also depends on your hardware.
 
 On top of this, as the total number of maximum new tokens increase, the throughput and gains vary. This is due to how the generations are more predictable early on (e.g. "hmm let me think about it.." is an easy opener guessed easily by the drafter model). This also overlaps with how your use case domain might be different from the domain the drafter is trained on.
