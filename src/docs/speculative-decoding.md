@@ -50,7 +50,7 @@ With greedy decoding, verification is simpler: draft tokens are accepted while t
 
 During normal decoding, generating eight tokens requires eight sequential target-model passes. The model weights are read for every token the model generates, which causes a lot of back and forth reading from memory (bandwidth bound).
 
-With speculative decoding, a small drafter guesses those eight tokens and the target model checks them together. If most guesses are accepted, we replace several expensive target-model passes with cheap and faster drafter tokens and one batched verification pass from target model only.
+With speculative decoding, a small drafter guesses those eight tokens and the target model checks them together. If most guesses are accepted, we replace several expensive target-model passes with cheap and faster drafter tokens and one batched verification pass from the target model only.
 
 This works because verifying several tokens resembles prompt processing: the tokens can be processed together. GPUs are much better at this batched computation than at a sequence of small, memory-bound decode steps.
 
