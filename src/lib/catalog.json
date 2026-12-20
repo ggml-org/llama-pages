@@ -202,6 +202,7 @@
 		"details": "Qwen 3.6 is Alibaba's next-generation multimodal lineup, refining the dense and MoE recipes from 3.5 with stronger coding and agentic performance.\n\nNatively multimodal and reasoning-capable, the models continue to rival systems many times their size while staying practical to run locally.",
 		"released": "2026-04",
 		"license": "Apache 2.0",
+		"legacy": true,
 		"sizes": [
 			{
 				"name": "Qwen 3.6 27B",
@@ -250,6 +251,7 @@
 		"details": "Ministral 3 is Mistral AI's family of compact edge models, offered in 3B, 8B, and 14B sizes. Each size is multimodal and tuned for the best cost-to-performance ratio on local hardware.\n\nThese are the instruct models: fast and direct. For explicit step-by-step thinking on harder tasks, see Ministral 3 Reasoning.",
 		"released": "2025-12",
 		"license": "Apache 2.0",
+		"legacy": true,
 		"sizes": [
 			{
 				"name": "Ministral 3 3B",
@@ -317,6 +319,7 @@
 		"details": "Ministral 3 Reasoning is the reasoning counterpart to Ministral 3: the same compact, multimodal edge models in 3B, 8B, and 14B sizes, trained to think step by step before answering.\n\nThey trade some speed for deliberation on harder tasks, while the instruct models stay fast and direct -- a consistent family to deploy from laptops to small servers.",
 		"released": "2025-12",
 		"license": "Apache 2.0",
+		"legacy": true,
 		"sizes": [
 			{
 				"name": "Ministral 3 Reasoning 3B",
@@ -414,6 +417,7 @@
 		"details": "GLM 4.7 is Zhipu AI's lineup of agentic models built for software engineering and tool use. It's trained for multi-turn workflows like browsing, code editing, and orchestrating external tools.\n\nThe Flash variant balances capability and footprint so the model's agentic strengths stay within reach of a single high-memory GPU.",
 		"released": "2026-02",
 		"license": "MIT",
+		"legacy": true,
 		"sizes": [
 			{
 				"name": "GLM 4.7 Flash 30B-A3B",
@@ -442,6 +446,7 @@
 		"details": "Devstral 2 is Mistral AI's agentic coding family, purpose-built for real software engineering rather than isolated snippets. The models excel at exploring large codebases, editing across many files, and driving autonomous code agents.\n\nOffered in a 24B size for local development and a 123B size for maximum capability, Devstral 2 plugs into agent scaffolds and IDE tooling to handle multi-step engineering tasks.",
 		"released": "2026-01",
 		"license": "Apache 2.0 / Modified MIT",
+		"legacy": true,
 		"sizes": [
 			{
 				"name": "Devstral 2 24B",
@@ -858,6 +863,7 @@
 		"details": "Muse Glimmer is a great mid-sized dense model with small version for **always-on agents (assistants)** from Meta Superintelligence Labs. It is distilled from Muse Spark for autonomous agentic work on consumer hardware. It ships with a DFlash drafter for faster generation.",
 		"released": "2026-08",
 		"license": "Apache 2.0",
+		"legacy": true,
 		"sizes": [
 			{
 				"name": "Muse Glimmer 30B",

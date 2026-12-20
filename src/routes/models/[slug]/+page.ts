@@ -1,6 +1,6 @@
 import type { EntryGenerator, PageLoad } from './$types';
 import { error, redirect } from '@sveltejs/kit';
-import { familyBySlug } from '$lib/catalog';
+import { catalog, familyBySlug, slugify } from '$lib/catalog';
 import { describeMarkdown } from '$lib/utils/describe';
 
 // Slugs of families that were renamed, mapped to their current slug, so old
@@ -16,9 +16,12 @@ const renamed: Record<string, string> = {
 	'glm-5-3': 'glm-5-3-flash'
 };
 
-// Nothing links to the old slugs any more, so the prerender crawl wouldn't
-// find them -- list them explicitly.
-export const entries: EntryGenerator = () => Object.keys(renamed).map((slug) => ({ slug }));
+// Nothing links to the old slugs or to legacy families any more, so the
+// prerender crawl wouldn't find them -- list them explicitly.
+export const entries: EntryGenerator = () =>
+	[...Object.keys(renamed), ...catalog.filter((f) => f.legacy).map((f) => slugify(f.name))].map(
+		(slug) => ({ slug })
+	);
 
 // Resolve the slug to a family, 404ing on an unknown slug. Runs at build time
 // for each linked slug, since the whole site is prerendered.

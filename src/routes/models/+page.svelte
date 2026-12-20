@@ -19,9 +19,11 @@
 	// Decision and embedding models get their own sections below the main
 	// list: they don't chat, so mixed into a newest-first list of chat models
 	// (where, being recent, they'd lead) they'd read as ordinary picks.
-	const chatFamilies = families.filter((f) => !f.decision && !f.embedding);
-	const decisionFamilies = families.filter((f) => f.decision);
-	const embeddingFamilies = families.filter((f) => f.embedding);
+	// Legacy families are left out of every list.
+	const listed = families.filter((f) => !f.legacy);
+	const chatFamilies = listed.filter((f) => !f.decision && !f.embedding);
+	const decisionFamilies = listed.filter((f) => f.decision);
+	const embeddingFamilies = listed.filter((f) => f.embedding);
 
 	// Starting points, from the catalog's `featured` flag -- the same families
 	// the app suggests, so the web and the app recommend the same models. The

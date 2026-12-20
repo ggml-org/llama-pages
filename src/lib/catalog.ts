@@ -112,6 +112,10 @@ export type Family = {
 	// search and retrieval, rather than chatting. Listed and explained like
 	// decision models, and likewise not read by the apps. Absent means false.
 	embedding?: boolean;
+	// Whether a newer family has taken this one's place. Kept in the published
+	// catalog, and its page stays up for old links, but the website leaves it
+	// out of its lists. Absent means false.
+	legacy?: boolean;
 	sizes: Size[];
 };
 
