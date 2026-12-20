@@ -1,5 +1,5 @@
 {
-	"readAt": "2026-12-20T13:23:44.791Z",
+	"readAt": "2026-12-20T13:58:34.819Z",
 	"repos": {
 		"ggml-org/Bespoke-Nimble-9B-v3-GGUF": {
 			"baseModel": "bespokelabs/Bespoke-Nimble-9B-v3",
@@ -405,6 +405,24 @@
 			"tools": true,
 			"video": false,
 			"vision": false
+		},
+		"ggml-org/medgemma-2-26B-A4B-it-GGUF": {
+			"baseModel": "google/medgemma-2-26B-A4B-it",
+			"contextLength": 262144,
+			"audio": false,
+			"reasoning": true,
+			"tools": true,
+			"video": false,
+			"vision": true
+		},
+		"ggml-org/medgemma-2-E4B-it-GGUF": {
+			"baseModel": "google/medgemma-2-E4B-it",
+			"contextLength": 131072,
+			"audio": true,
+			"reasoning": true,
+			"tools": true,
+			"video": false,
+			"vision": true
 		},
 		"ggml-org/vllm-d3-flash-GGUF": {
 			"baseModel": "vllm-sr/d3-flash",

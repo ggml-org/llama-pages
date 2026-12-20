@@ -1196,5 +1196,54 @@
 				]
 			}
 		]
+	},
+	{
+		"name": "MedGemma 2",
+		"brand": "Gemma",
+		"description": "Google's **medical models built on Gemma 4**, for health questions, medical text and images, kept on your own computer.",
+		"details": "MedGemma 2 is Google's Gemma 4 trained further for medicine, for building health apps rather than giving medical advice on its own. E4B reads text, images and audio with 128K context; 26B-A4B is a mixture of experts with about 4B parameters active per token, image input and 256K context.",
+		"released": "2026-12",
+		"license": "Health AI Developer Foundations",
+		"sizes": [
+			{
+				"name": "MedGemma 2 E4B",
+				"params": "E4B",
+				"vision": true,
+				"audio": true,
+				"builds": [
+					{
+						"quant": "Q8_0",
+						"size": "8.0 GB",
+						"sizeBytes": 8003717408,
+						"repo": "ggml-org/medgemma-2-E4B-it-GGUF"
+					},
+					{
+						"quant": "Q4_K_M",
+						"size": "5.6 GB",
+						"sizeBytes": 5648984352,
+						"repo": "ggml-org/medgemma-2-E4B-it-GGUF"
+					}
+				]
+			},
+			{
+				"name": "MedGemma 2 26B-A4B",
+				"params": "26B-A4B",
+				"vision": true,
+				"builds": [
+					{
+						"quant": "Q8_0",
+						"size": "26.9 GB",
+						"sizeBytes": 26859860832,
+						"repo": "ggml-org/medgemma-2-26B-A4B-it-GGUF"
+					},
+					{
+						"quant": "Q4_K_M",
+						"size": "16.4 GB",
+						"sizeBytes": 16392451136,
+						"repo": "ggml-org/medgemma-2-26B-A4B-it-GGUF"
+					}
+				]
+			}
+		]
 	}
 ]
