@@ -8,11 +8,7 @@
 <script lang="ts">
 	import Logo from '../misc/Logo.svelte';
 	import MacStatusIcon from '../misc/MacStatusIcon.svelte';
-	import LandingHeroCalloutText from './LandingHeroCalloutText.svelte';
-	import LandingHeroLlamaGlyph from './LandingHeroLlamaGlyph.svelte';
 	import LandingHeroTerminal from './LandingHeroTerminal.svelte';
-	import LandingMacOr from './LandingMacOr.svelte';
-	import LandingMarker from './LandingMarker.svelte';
 	import {
 		MacMenu,
 		type MacMenuPart,
@@ -110,10 +106,10 @@
 	{#if mark}
 		<span
 			style:--unveil-step={calloutStep(mark.n)}
-			class="unveil-fade rounded-full ring-2 ring-background [zoom:calc(1/var(--hero-zoom,1))] {mark.side ===
+			class="step-marker unveil-fade ring-2 ring-background [zoom:calc(1/var(--hero-zoom,1))] {mark.side ===
 			'left'
 				? '-translate-x-1'
-				: 'translate-x-1'}"><LandingMarker n={mark.n} /></span
+				: 'translate-x-1'}">{mark.n}</span
 		>
 	{/if}
 {/snippet}
@@ -122,11 +118,26 @@
 {#snippet callout(n: number, words: Snippet)}
 	<li data-waiting={waiting(n)} style:--unveil-step={calloutStep(n)} class="unveil-fade">
 		<div class="flex gap-3">
-			<LandingMarker {n} />
+			<span class="step-marker">{n}</span>
 			{@render words()}
 		</div>
 	</li>
 {/snippet}
+
+<!-- A callout's words for the visitors `os` names: a title over a muted line. -->
+{#snippet text(os: string, title: string, body: string | Snippet)}
+	<span data-os-only={os}>
+		<span class="block text-base leading-6 font-semibold">{title}</span>
+		<span class="mt-1 block text-base leading-relaxed text-foreground/70"
+			>{#if typeof body === 'string'}{body}{:else}{@render body()}{/if}</span
+		>
+	</span>
+{/snippet}
+
+<!-- "Mac" for Mac visitors, "computer" for everyone else. -->
+{#snippet macOr()}<span data-os-only="mac">Mac</span><span data-os-only="windows linux other"
+		>computer</span
+	>{/snippet}
 
 <!-- 2. Hero shot: the Mac menu, the Windows tray flyout or, on Linux, a
      terminal, with numbered callouts. -->
@@ -173,7 +184,8 @@
 						style:--unveil-step={step(LANDING_HERO_UNVEIL.menu)}
 						class="menu-highlight absolute inset-0 -z-10 unveil-fade rounded-full bg-white/20"
 					></span>
-					<LandingHeroLlamaGlyph muted={!anyLoaded} />
+					<!-- Half strength with no model loaded, as the app draws it. -->
+					<span class={['flex', !anyLoaded && 'opacity-50']}><Logo --logo-height="0.84rem" /></span>
 				</span>
 
 				<!-- Bluetooth and Focus only where the bar has room. -->
@@ -259,46 +271,54 @@
 		<ol
 			class="callouts flex max-w-md flex-col gap-8 md:order-first md:justify-self-center in-data-[os=linux]:md:max-lg:order-none"
 		>
+			{#snippet chatMac()}Chat with any model in your browser. Like ChatGPT, but on your
+				{@render macOr()}.{/snippet}
 			{#snippet words1()}
-				<LandingHeroCalloutText os={macOnly} title="Open chat"
-					>Chat with any model in your browser. Like ChatGPT, but on your <LandingMacOr
-						other="computer"
-					/>.</LandingHeroCalloutText
-				>
-				<LandingHeroCalloutText os={windowsOnly} title="Chat with your models"
-					>Run one and chat, or press Alt + Space in any app. Like ChatGPT, but on your PC.</LandingHeroCalloutText
-				>
-				<LandingHeroCalloutText os="linux" title="A local API"
-					>One command runs the server. It speaks the OpenAI API, so coding agents, editors, and
-					scripts just work.</LandingHeroCalloutText
-				>
+				{@render text(macOnly, 'Open chat', chatMac)}
+				{@render text(
+					windowsOnly,
+					'Chat with your models',
+					'Run one and chat, or press Alt + Space in any app. Like ChatGPT, but on your PC.'
+				)}
+				{@render text(
+					'linux',
+					'A local API',
+					'One command runs the server. It speaks the OpenAI API, so coding agents, editors, and scripts just work.'
+				)}
 			{/snippet}
 			{@render callout(1, words1)}
 			{#snippet words2()}
-				<LandingHeroCalloutText os="linux" title="Chat in your browser"
-					>The server comes with a full chat UI. Like ChatGPT, but on your computer.</LandingHeroCalloutText
-				>
-				<LandingHeroCalloutText os={macOnly} title="A local API"
-					>Your apps connect here. It speaks the OpenAI API, so coding agents, editors, and scripts
-					just work.</LandingHeroCalloutText
-				>
-				<LandingHeroCalloutText os={windowsOnly} title="A local API"
-					>Llama runs the server for you. It speaks the OpenAI API, so coding agents, editors, and
-					scripts just work.</LandingHeroCalloutText
-				>
+				{@render text(
+					'linux',
+					'Chat in your browser',
+					'The server comes with a full chat UI. Like ChatGPT, but on your computer.'
+				)}
+				{@render text(
+					macOnly,
+					'A local API',
+					'Your apps connect here. It speaks the OpenAI API, so coding agents, editors, and scripts just work.'
+				)}
+				{@render text(
+					windowsOnly,
+					'A local API',
+					'Llama runs the server for you. It speaks the OpenAI API, so coding agents, editors, and scripts just work.'
+				)}
 			{/snippet}
 			{@render callout(2, words2)}
+			{#snippet fitsMac()}Models that fit your {@render macOr()}, one click to install. Llama picks
+				the settings.{/snippet}
 			{#snippet words3()}
-				<LandingHeroCalloutText os={macOnly} title="Recommended for your Mac"
-					>Models that fit your <LandingMacOr other="computer" />, one click to install. Llama picks
-					the settings.</LandingHeroCalloutText
-				>
-				<LandingHeroCalloutText os={windowsOnly} title="Good models to start with"
-					>Picks from llama.app’s catalog, one click to install. Or search all of Hugging Face.</LandingHeroCalloutText
-				>
-				<LandingHeroCalloutText os="linux" title="Or chat in your terminal"
-					>The other command starts a chat right where you typed it.</LandingHeroCalloutText
-				>
+				{@render text(macOnly, 'Recommended for your Mac', fitsMac)}
+				{@render text(
+					windowsOnly,
+					'Good models to start with',
+					'Picks from llama.app’s catalog, one click to install. Or search all of Hugging Face.'
+				)}
+				{@render text(
+					'linux',
+					'Or chat in your terminal',
+					'The other command starts a chat right where you typed it.'
+				)}
 			{/snippet}
 			{@render callout(3, words3)}
 		</ol>

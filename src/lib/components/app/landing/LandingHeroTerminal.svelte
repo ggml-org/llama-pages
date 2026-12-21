@@ -2,8 +2,7 @@
      picks one. Plays only while on screen. `marks`
      lists the step numbers shown so far, or null when every line shows. -->
 <script lang="ts">
-	import { commandWords } from './command-words';
-	import LandingMarker from './LandingMarker.svelte';
+	import { commandWords } from './LandingCommand.svelte';
 	import { Tabs } from '@ggml-org/llama-ui';
 	import { LANDING_TERMINAL_TABS, type LandingTerminalLine } from '$lib/constants';
 	import { SvelteSet } from 'svelte/reactivity';
@@ -220,7 +219,7 @@
 								></span>{/if}</code
 						>
 						{#each !progress || progress.shown[i] === line.text.length ? (line.marks ?? []) : [] as n (n)}
-							<span class="rounded-full ring-2 ring-background"><LandingMarker {n} /></span>
+							<span class="step-marker ring-2 ring-background">{n}</span>
 						{/each}
 					</div>
 				{/if}

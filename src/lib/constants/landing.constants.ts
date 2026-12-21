@@ -1,4 +1,4 @@
-// The homepage's content, kept apart from the section components.
+// The homepage's content, kept apart from its markup.
 import type { MacMenuPart, WindowsTrayPart } from '@ggml-org/llama-ui';
 import {
 	Braces,
@@ -21,7 +21,7 @@ import type { LlamaProduct } from '$lib/components/app/misc/LlamaLockup.svelte';
 
 // -- "Like OpenAI" clients ----------------------------------------------------
 // Each mark links to that app's setup docs for llama.cpp. `markDark` swaps in on dark pages.
-export type LandingClientApp = { href: string; mark: string; markDark?: string; name: string };
+type LandingClientApp = { href: string; mark: string; markDark?: string; name: string };
 
 export const LANDING_CLIENTS: {
 	apps?: LandingClientApp[];
@@ -248,7 +248,7 @@ export const LANDING_EXAMPLE_MODEL_SIZE = `${LANDING_EXAMPLE_MODEL_GB} GB`;
 // A setting, and what Llama picks for the example model on a Mac with room
 // for it: one of `choices`, the `picked` one, or on and off where there are
 // none. The ranges first, the switches last.
-export type LandingTuned = {
+type LandingTuned = {
 	choices?: readonly string[];
 	how: string;
 	icon: typeof Gauge;
@@ -298,7 +298,7 @@ export const LANDING_SHARED_BY: { name: string; product?: LlamaProduct }[] = [
 ];
 
 // -- Models by memory --------------------------------------------------------
-// Picks by memory; the tier is computed from the catalog (see LandingModels).
+// Picks by memory; the tier is computed from the catalog (see the homepage).
 export const LANDING_PICKS = [
 	{ family: 'Muse Glimmer 1.5', note: 'Always-on agents that read images and video' },
 	{ family: 'Qwen 4', note: 'Coding agents with a 1M-token context' },

@@ -15,9 +15,7 @@
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"lint": "prettier --check . && eslint .",
 		"format": "eslint --fix . && prettier --write .",
-		"test": "vitest run",
-		"storybook": "storybook dev -p 6009 --host 0.0.0.0",
-		"build-storybook": "storybook build"
+		"test": "vitest run"
 	},
 	"devDependencies": {
 		"@eslint/compat": "^2.0.3",
@@ -27,10 +25,6 @@
 		"@ggml-org/llama-ui": "^0.10.0",
 		"@lucide/svelte": "^1.7.0",
 		"@resvg/resvg-js": "^2.6.2",
-		"@storybook/addon-a11y": "^10.6.6",
-		"@storybook/addon-docs": "^10.6.6",
-		"@storybook/addon-svelte-csf": "^5.1.6",
-		"@storybook/sveltekit": "^10.6.6",
 		"@sveltejs/adapter-static": "^3.0.10",
 		"@sveltejs/kit": "^2.50.2",
 		"@sveltejs/vite-plugin-svelte": "^6.2.4",
@@ -54,7 +48,6 @@
 		"rehype-slug": "^6.0.0",
 		"satori": "^0.64.3",
 		"shadcn-svelte": "^1.2.7",
-		"storybook": "^10.6.6",
 		"svelte": "^5.54.0",
 		"svelte-check": "^4.4.2",
 		"tailwind-merge": "^3.5.0",

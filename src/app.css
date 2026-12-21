@@ -152,6 +152,16 @@
 	text-transform: uppercase;
 }
 
+/* A numbered marker, shared by the menu and the callouts so the two
+   visibly refer to each other. In the text color rather than a hue:
+   the sky is already blue, and blue is taken inside the menu (the
+   link, the loaded model), so a colored marker either clashes or
+   reads as part of the app. Near-black stands out on both the sky
+   and the menu and reads as an annotation. */
+@utility step-marker {
+	@apply flex size-6 shrink-0 items-center justify-center rounded-full bg-foreground text-[13px] font-semibold text-background;
+}
+
 @utility inline-code {
 	border-radius: 0.375rem;
 	background-color: var(--surface-muted);
