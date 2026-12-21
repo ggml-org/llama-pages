@@ -6,8 +6,9 @@
 	"scripts": {
 		"docs:prepare": "node scripts/prepare-docs.js",
 		"og:prepare": "node scripts/og-images.js",
+		"catalog:hub": "node scripts/catalog-hub.js",
 		"dev": "npm run docs:prepare && npm run og:prepare && vite dev --host 0.0.0.0",
-		"build": "npm run docs:prepare && npm run og:prepare && vite build",
+		"build": "npm run docs:prepare && npm run og:prepare && npm run catalog:hub && vite build",
 		"preview": "vite preview",
 		"prepare": "svelte-kit sync || echo ''",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",

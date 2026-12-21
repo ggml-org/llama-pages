@@ -1,0 +1,455 @@
+{
+	"readAt": "2026-11-07T23:02:51.585Z",
+	"repos": {
+		"LiquidAI/d1-Omni-2B-GGUF": {
+			"baseModel": "LiquidAI/d1-Omni-2B",
+			"contextLength": 128000,
+			"audio": true,
+			"reasoning": true,
+			"tools": true,
+			"video": false,
+			"vision": true
+		},
+		"ggml-org/Bespoke-Nimble-9B-v3-GGUF": {
+			"baseModel": "bespokelabs/Bespoke-Nimble-9B-v3",
+			"contextLength": 262144,
+			"audio": false,
+			"reasoning": true,
+			"tools": true,
+			"video": false,
+			"vision": false
+		},
+		"ggml-org/Clef-Flash-GGUF": {
+			"baseModel": "Cloudflare/clef-flash",
+			"contextLength": 262144,
+			"audio": false,
+			"reasoning": true,
+			"tools": true,
+			"video": false,
+			"vision": true
+		},
+		"ggml-org/DeepSeek-V4-Flash-0731-GGUF": {
+			"baseModel": "deepseek-ai/DeepSeek-V4-Flash-0731",
+			"contextLength": 1048576,
+			"audio": false,
+			"reasoning": true,
+			"tools": true,
+			"video": false,
+			"vision": false
+		},
+		"ggml-org/Devstral-2-123B-Instruct-2512-GGUF": {
+			"baseModel": "mistralai/Devstral-2-123B-Instruct-2512",
+			"contextLength": 262144,
+			"audio": false,
+			"reasoning": false,
+			"tools": true,
+			"video": false,
+			"vision": false
+		},
+		"ggml-org/Devstral-Small-2-24B-Instruct-2512-GGUF": {
+			"baseModel": "mistralai/Devstral-Small-2-24B-Instruct-2512",
+			"contextLength": 393216,
+			"audio": false,
+			"reasoning": false,
+			"tools": true,
+			"video": false,
+			"vision": true
+		},
+		"ggml-org/Flint-GGUF": {
+			"baseModel": "RecursiveSI/flint",
+			"contextLength": 262144,
+			"audio": false,
+			"reasoning": true,
+			"tools": true,
+			"video": false,
+			"vision": false
+		},
+		"ggml-org/GLM-4.7-Flash-GGUF": {
+			"baseModel": "zai-org/GLM-4.7-Flash",
+			"contextLength": 202752,
+			"audio": false,
+			"reasoning": true,
+			"tools": true,
+			"video": false,
+			"vision": false
+		},
+		"ggml-org/GLM-5.3-Flash-GGUF": {
+			"baseModel": "zai-org/GLM-5.3-Flash-BF16",
+			"contextLength": 1048576,
+			"audio": false,
+			"reasoning": true,
+			"tools": true,
+			"video": false,
+			"vision": true
+		},
+		"ggml-org/Kev-0.8B-GGUF": {
+			"baseModel": "jaredpalmer/kev-0.8b",
+			"contextLength": 262144,
+			"audio": false,
+			"reasoning": true,
+			"tools": true,
+			"video": false,
+			"vision": false
+		},
+		"ggml-org/Kev-4B-GGUF": {
+			"baseModel": "jaredpalmer/kev-4b",
+			"contextLength": 262144,
+			"audio": false,
+			"reasoning": true,
+			"tools": true,
+			"video": false,
+			"vision": false
+		},
+		"ggml-org/Kev-9B-GGUF": {
+			"baseModel": "jaredpalmer/kev-9b",
+			"contextLength": 262144,
+			"audio": false,
+			"reasoning": true,
+			"tools": true,
+			"video": false,
+			"vision": false
+		},
+		"ggml-org/LFM2.5-24B-A2B-GGUF": {
+			"baseModel": "LiquidAI/LFM2.5-24B-A2B",
+			"contextLength": 131072,
+			"audio": false,
+			"reasoning": true,
+			"tools": true,
+			"video": false,
+			"vision": false
+		},
+		"ggml-org/LFM3-Omni-2B-GGUF": {
+			"baseModel": "LiquidAI/LFM3-Omni-2B",
+			"contextLength": 128000,
+			"audio": true,
+			"reasoning": true,
+			"tools": true,
+			"video": false,
+			"vision": true
+		},
+		"ggml-org/Laguna-S-2.1-GGUF": {
+			"baseModel": "poolside/Laguna-S-2.1",
+			"contextLength": 1048576,
+			"audio": false,
+			"reasoning": true,
+			"tools": true,
+			"video": false,
+			"vision": false
+		},
+		"ggml-org/Laguna-XS-2.1-GGUF": {
+			"baseModel": "poolside/Laguna-XS-2.1",
+			"contextLength": 262144,
+			"audio": false,
+			"reasoning": true,
+			"tools": true,
+			"video": false,
+			"vision": false
+		},
+		"ggml-org/Laya-GGUF": {
+			"baseModel": "convaiinnovations/laya",
+			"contextLength": 8192,
+			"audio": false,
+			"reasoning": false,
+			"tools": false,
+			"video": false,
+			"vision": false
+		},
+		"ggml-org/Ministral-3-14B-Instruct-2512-GGUF": {
+			"baseModel": "mistralai/Ministral-3-14B-Instruct-2512-BF16",
+			"contextLength": 262144,
+			"audio": false,
+			"reasoning": false,
+			"tools": true,
+			"video": false,
+			"vision": true
+		},
+		"ggml-org/Ministral-3-14B-Reasoning-2512-GGUF": {
+			"baseModel": "mistralai/Ministral-3-14B-Reasoning-2512",
+			"contextLength": 262144,
+			"audio": false,
+			"reasoning": false,
+			"tools": true,
+			"video": false,
+			"vision": true
+		},
+		"ggml-org/Ministral-3-3B-Instruct-2512-GGUF": {
+			"baseModel": "mistralai/Ministral-3-3B-Instruct-2512-BF16",
+			"contextLength": 262144,
+			"audio": false,
+			"reasoning": false,
+			"tools": true,
+			"video": false,
+			"vision": true
+		},
+		"ggml-org/Ministral-3-3B-Reasoning-2512-GGUF": {
+			"baseModel": "mistralai/Ministral-3-3B-Reasoning-2512",
+			"contextLength": 262144,
+			"audio": false,
+			"reasoning": false,
+			"tools": true,
+			"video": false,
+			"vision": true
+		},
+		"ggml-org/Ministral-3-8B-Instruct-2512-GGUF": {
+			"baseModel": "mistralai/Ministral-3-8B-Instruct-2512-BF16",
+			"contextLength": 262144,
+			"audio": false,
+			"reasoning": false,
+			"tools": true,
+			"video": false,
+			"vision": true
+		},
+		"ggml-org/Ministral-3-8B-Reasoning-2512-GGUF": {
+			"baseModel": "mistralai/Ministral-3-8B-Reasoning-2512",
+			"contextLength": 262144,
+			"audio": false,
+			"reasoning": false,
+			"tools": true,
+			"video": false,
+			"vision": true
+		},
+		"ggml-org/Muse-Glimmer-30B-GGUF": {
+			"baseModel": "meta-models/Muse-Glimmer-30B",
+			"contextLength": 131072,
+			"audio": false,
+			"reasoning": false,
+			"tools": true,
+			"video": false,
+			"vision": true
+		},
+		"ggml-org/Muse-Spark-Open-816B-A42B-GGUF": {
+			"baseModel": "meta-models/Muse-Spark-Open-816B-A42B",
+			"contextLength": 1048576,
+			"audio": true,
+			"reasoning": true,
+			"tools": true,
+			"video": false,
+			"vision": true
+		},
+		"ggml-org/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF": {
+			"baseModel": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+			"contextLength": 1048576,
+			"audio": false,
+			"reasoning": true,
+			"tools": true,
+			"video": false,
+			"vision": false
+		},
+		"ggml-org/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-GGUF": {
+			"baseModel": "nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16",
+			"contextLength": 1048576,
+			"audio": false,
+			"reasoning": true,
+			"tools": true,
+			"video": false,
+			"vision": true
+		},
+		"ggml-org/Qwen3.5-0.8B-GGUF": {
+			"baseModel": "Qwen/Qwen3.5-0.8B",
+			"contextLength": 262144,
+			"audio": false,
+			"reasoning": true,
+			"tools": true,
+			"video": false,
+			"vision": true
+		},
+		"ggml-org/Qwen3.6-27B-GGUF": {
+			"baseModel": "Qwen/Qwen3.6-27B",
+			"contextLength": 262144,
+			"audio": false,
+			"reasoning": true,
+			"tools": true,
+			"video": false,
+			"vision": true
+		},
+		"ggml-org/Qwen3.6-35B-A3B-GGUF": {
+			"baseModel": "Qwen/Qwen3.6-35B-A3B",
+			"contextLength": 262144,
+			"audio": false,
+			"reasoning": true,
+			"tools": true,
+			"video": false,
+			"vision": true
+		},
+		"ggml-org/Qwen3.8-27B-GGUF": {
+			"baseModel": "Qwen/Qwen3.8-27B",
+			"contextLength": 262144,
+			"audio": false,
+			"reasoning": true,
+			"tools": true,
+			"video": false,
+			"vision": true
+		},
+		"ggml-org/Qwen3.8-Flash-Next-GGUF": {
+			"baseModel": "Qwen/Qwen3.8-Flash-Next",
+			"contextLength": 262144,
+			"audio": false,
+			"reasoning": true,
+			"tools": true,
+			"video": false,
+			"vision": true
+		},
+		"ggml-org/embeddinggemma-2-GGUF": {
+			"baseModel": "google/embeddinggemma-2",
+			"contextLength": 262144,
+			"audio": true,
+			"reasoning": false,
+			"tools": false,
+			"video": false,
+			"vision": true
+		},
+		"ggml-org/gemma-4-12B-it-GGUF": {
+			"baseModel": "google/gemma-4-12B-it",
+			"contextLength": 262144,
+			"audio": true,
+			"reasoning": true,
+			"tools": true,
+			"video": false,
+			"vision": true
+		},
+		"ggml-org/gemma-4-26B-A4B-it-GGUF": {
+			"baseModel": "google/gemma-4-26B-A4B-it",
+			"contextLength": 262144,
+			"audio": false,
+			"reasoning": true,
+			"tools": true,
+			"video": false,
+			"vision": true
+		},
+		"ggml-org/gemma-4-31B-it-GGUF": {
+			"baseModel": "google/gemma-4-31B-it",
+			"contextLength": 262144,
+			"audio": false,
+			"reasoning": true,
+			"tools": true,
+			"video": false,
+			"vision": true
+		},
+		"ggml-org/gemma-4-E2B-it-GGUF": {
+			"baseModel": "google/gemma-4-E2B-it",
+			"contextLength": 131072,
+			"audio": true,
+			"reasoning": true,
+			"tools": true,
+			"video": false,
+			"vision": true
+		},
+		"ggml-org/gemma-4-E4B-it-GGUF": {
+			"baseModel": "google/gemma-4-E4B-it",
+			"contextLength": 131072,
+			"audio": true,
+			"reasoning": true,
+			"tools": true,
+			"video": false,
+			"vision": true
+		},
+		"ggml-org/gpt-oss-120b-GGUF": {
+			"baseModel": "openai/gpt-oss-120b",
+			"contextLength": 131072,
+			"audio": false,
+			"reasoning": true,
+			"tools": true,
+			"video": false,
+			"vision": false
+		},
+		"ggml-org/gpt-oss-20b-GGUF": {
+			"baseModel": "openai/gpt-oss-20b",
+			"contextLength": 131072,
+			"audio": false,
+			"reasoning": true,
+			"tools": true,
+			"video": false,
+			"vision": false
+		},
+		"ggml-org/vllm-d3-flash-GGUF": {
+			"baseModel": "vllm-sr/d3-flash",
+			"contextLength": 262144,
+			"audio": false,
+			"reasoning": true,
+			"tools": true,
+			"video": false,
+			"vision": true
+		},
+		"mistralai/Ministral-3-14B-Instruct-2512-GGUF": {
+			"baseModel": "mistralai/Ministral-3-14B-Instruct-2512",
+			"contextLength": 262144,
+			"audio": false,
+			"reasoning": false,
+			"tools": true,
+			"video": false,
+			"vision": true
+		},
+		"mistralai/Ministral-3-14B-Reasoning-2512-GGUF": {
+			"baseModel": "mistralai/Ministral-3-14B-Reasoning-2512",
+			"contextLength": 262144,
+			"audio": false,
+			"reasoning": false,
+			"tools": true,
+			"video": false,
+			"vision": true
+		},
+		"mistralai/Ministral-3-3B-Instruct-2512-GGUF": {
+			"baseModel": "mistralai/Ministral-3-3B-Instruct-2512",
+			"contextLength": 262144,
+			"audio": false,
+			"reasoning": false,
+			"tools": true,
+			"video": false,
+			"vision": true
+		},
+		"mistralai/Ministral-3-3B-Reasoning-2512-GGUF": {
+			"baseModel": "mistralai/Ministral-3-3B-Reasoning-2512",
+			"contextLength": 262144,
+			"audio": false,
+			"reasoning": false,
+			"tools": true,
+			"video": false,
+			"vision": true
+		},
+		"mistralai/Ministral-3-8B-Instruct-2512-GGUF": {
+			"baseModel": "mistralai/Ministral-3-8B-Instruct-2512",
+			"contextLength": 262144,
+			"audio": false,
+			"reasoning": false,
+			"tools": true,
+			"video": false,
+			"vision": true
+		},
+		"mistralai/Ministral-3-8B-Reasoning-2512-GGUF": {
+			"baseModel": "mistralai/Ministral-3-8B-Reasoning-2512",
+			"contextLength": 262144,
+			"audio": false,
+			"reasoning": false,
+			"tools": true,
+			"video": false,
+			"vision": true
+		},
+		"unsloth/Devstral-2-123B-Instruct-2512-GGUF": {
+			"baseModel": "mistralai/Devstral-2-123B-Instruct-2512",
+			"contextLength": 262144,
+			"audio": false,
+			"reasoning": false,
+			"tools": true,
+			"video": false,
+			"vision": false
+		},
+		"unsloth/Devstral-Small-2-24B-Instruct-2512-GGUF": {
+			"baseModel": "mistralai/Devstral-Small-2-24B-Instruct-2512",
+			"contextLength": 393216,
+			"audio": false,
+			"reasoning": false,
+			"tools": true,
+			"video": false,
+			"vision": true
+		},
+		"unsloth/GLM-4.7-Flash-GGUF": {
+			"baseModel": "zai-org/GLM-4.7-Flash",
+			"contextLength": 202752,
+			"audio": false,
+			"reasoning": true,
+			"tools": true,
+			"video": false,
+			"vision": false
+		}
+	}
+}
