@@ -861,7 +861,6 @@
 		"details": "Muse Glimmer is a great mid-sized dense model with small version for **always-on agents (assistants)** from Meta Superintelligence Labs. It is distilled from Muse Spark for autonomous agentic work on consumer hardware. It ships with a DFlash drafter for faster generation.",
 		"released": "2026-08",
 		"license": "Apache 2.0",
-		"featured": true,
 		"sizes": [
 			{
 				"name": "Muse Glimmer 30B",
@@ -1107,6 +1106,38 @@
 						"memBytes": 16344415872,
 						"repo": "ggml-org/Qwen4-35B-A3B-GGUF",
 						"minEngine": "b12970"
+					}
+				]
+			}
+		]
+	},
+	{
+		"name": "Muse Glimmer 1.5",
+		"brand": "Meta",
+		"description": "Meta's **local model for coding and always-on agents**, with image understanding and a 1M-token context.",
+		"details": "Muse Glimmer 1.5 is a mid-sized dense model from Meta Superintelligence Labs, built on the original Muse Glimmer. According to Meta, it's better at coding and multi-step agent tasks and needs less reasoning to get there, at the same size. It supports a 1M-token context and ships with a DFlash drafter for faster generation.",
+		"released": "2026-12",
+		"license": "Apache 2.0",
+		"featured": true,
+		"sizes": [
+			{
+				"name": "Muse Glimmer 1.5 30B",
+				"params": "30B",
+				"vision": true,
+				"builds": [
+					{
+						"quant": "Q8_0",
+						"size": "29.6 GB",
+						"sizeBytes": 29612982336,
+						"repo": "ggml-org/Muse-Glimmer-1.5-30B-GGUF",
+						"minEngine": "b13489"
+					},
+					{
+						"quant": "Q4_K_M",
+						"size": "19.2 GB",
+						"sizeBytes": 19246235712,
+						"repo": "ggml-org/Muse-Glimmer-1.5-30B-GGUF",
+						"minEngine": "b13489"
 					}
 				]
 			}
