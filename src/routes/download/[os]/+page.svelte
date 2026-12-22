@@ -90,7 +90,7 @@
 <!-- The pictures' wallpaper: the homepage hero shot's sky, simplified. -->
 {#snippet wallpaper(children: Snippet, cls: string)}
 	<div
-		class="flex h-full flex-col rounded-xl bg-[linear-gradient(160deg,#c4ddf6_0%,#d0e4f7_55%,#dfecf9_100%)] p-4 dark:bg-[linear-gradient(160deg,#152238_0%,#172a42_55%,#1a3049_100%)] {cls}"
+		class="flex h-full flex-col rounded-xl bg-(image:--gradient-day-sky) p-4 dark:bg-(image:--gradient-night-sky) {cls}"
 	>
 		{@render children()}
 	</div>
@@ -121,7 +121,7 @@
 		>
 			<!-- The app's real icon, as Finder shows it in the dmg -->
 			<img src={macAppIcon} alt="" class="size-16" />
-			<ArrowRight class="size-6 text-highlight" />
+			<ArrowRight class="size-6 text-muted-foreground" />
 			<Folder class="size-16 fill-sky-300 stroke-sky-500" strokeWidth={1} />
 
 			<!-- Finder's labels are full-strength text, not dimmed -->

@@ -2,6 +2,7 @@
 // verbatim at /v1/catalog.json (see src/routes/v1/catalog.json/+server.ts) for
 // the apps to fetch.
 import data from './catalog.json';
+import hub from './catalog-hub.json';
 
 // Vocabulary (shared with the apps):
 //   family — the named release line, e.g. "Gemma 4". Holds the shared metadata.
@@ -111,6 +112,10 @@ export type Family = {
 	// search and retrieval, rather than chatting. Listed and explained like
 	// decision models, and likewise not read by the apps. Absent means false.
 	embedding?: boolean;
+	// Whether a newer family has taken this one's place. Kept in the published
+	// catalog, and its page stays up for old links, but the website leaves it
+	// out of its lists. Absent means false.
+	legacy?: boolean;
 	sizes: Size[];
 };
 
@@ -125,6 +130,126 @@ export const catalog = data as Catalog;
 // families this way, so we sort once here; `catalog` itself keeps the
 // authored order, since it's served verbatim as the API.
 export const families: Family[] = [...catalog].sort((a, b) => b.released.localeCompare(a.released));
+
+// Hub data per repo, from scripts/catalog-hub.js. Website-only, not in the published catalog.
+type Capabilities = {
+	vision: boolean;
+	audio: boolean;
+	video: boolean;
+	reasoning: boolean;
+	tools: boolean;
+};
+
+type HubRepo = Capabilities & {
+	baseModel: string | null;
+	contextLength: number | null;
+};
+
+const hubRepos: Record<string, HubRepo> = hub.repos;
+const NO_CAPABILITIES: Capabilities = {
+	audio: false,
+	reasoning: false,
+	tools: false,
+	video: false,
+	vision: false
+};
+
+export function hubFor(repo: string): HubRepo | undefined {
+	return hubRepos[repo];
+}
+
+// Everything any of the given repos can do.
+function unionOf(repos: string[]): Capabilities {
+	const known = repos.map(hubFor).filter((r): r is HubRepo => r !== undefined);
+	const keys = Object.keys(NO_CAPABILITIES) as (keyof Capabilities)[];
+
+	return Object.fromEntries(keys.map((key) => [key, known.some((r) => r[key])])) as Capabilities;
+}
+
+export function capabilitiesForSize(size: Size): Capabilities {
+	return unionOf(size.builds.map((b) => b.repo));
+}
+
+export function capabilitiesFor(family: Family): Capabilities {
+	return unionOf(family.sizes.flatMap((s) => s.builds.map((b) => b.repo)));
+}
+
+// The maker's org, from the first build's base model, e.g. "google" for Gemma 4.
+export function makerOrgFor(family: Family): string | null {
+	for (const build of family.sizes.flatMap((s) => s.builds)) {
+		const base = hubFor(build.repo)?.baseModel;
+
+		if (base?.includes('/')) {
+			return base.split('/')[0];
+		}
+	}
+
+	return null;
+}
+
+export function contextLengthFor(size: Size): number | null {
+	const lengths = size.builds
+		.map((b) => hubFor(b.repo)?.contextLength)
+		.filter((n): n is number => typeof n === 'number');
+
+	return lengths.length ? Math.max(...lengths) : null;
+}
+
+// Smallest and largest download across a family's builds, in bytes.
+export function sizeRangeFor(f: Family): { max: number; min: number } | null {
+	const bytes = f.sizes.flatMap((s) => s.builds.map((b) => b.sizeBytes ?? 0)).filter(Boolean);
+
+	return bytes.length ? { max: Math.max(...bytes), min: Math.min(...bytes) } : null;
+}
+
+// A size's id split into name, parameter count and tags, like Llama Chat's ModelId.
+export function idPartsFor(size: Size): { name: string; params?: string; tags: string[] } {
+	// The deprecated `name` is still the only place a variant suffix lives.
+	const label = size.name ?? size.params;
+	const params = size.params?.match(/^E?[\d.]+[BM](?:-A[\d.]+B)?/)?.[0];
+
+	if (!params) {
+		return { name: label, tags: [] };
+	}
+
+	const rest = size.params!.slice(params.length).trim();
+	const name = label.replace(size.params!, '').replace(/\s+/g, ' ').trim();
+
+	return {
+		name: name || label,
+		params,
+		tags: rest && label.includes(size.params!) ? [rest] : []
+	};
+}
+
+// A size's parameter count alone, e.g. "3B" for "3B Reasoning".
+export function paramsFor(size: Size): string {
+	return size.params?.match(/^E?[\d.]+[BM](?:-A[\d.]+B)?/)?.[0] ?? size.params;
+}
+
+// Bit depth of a quant, as Llama Chat's Discover groups them; 99 means unknown.
+export function bitDepthOf(quant = ''): number {
+	if (/^b?f16$/i.test(quant)) {
+		return 16;
+	}
+
+	const match = quant.match(/(?:^|_)(?:i?q|mxfp)(\d)/i);
+
+	return match ? Number(match[1]) : 99;
+}
+
+// A size's builds grouped by bit depth, highest precision first.
+export function quantRowsFor(size: Size): { bitDepth: number; builds: Build[] }[] {
+	const rows = new Map<number, Build[]>();
+
+	for (const build of size.builds) {
+		const depth = bitDepthOf(build.quant);
+
+		rows.set(depth, [...(rows.get(depth) ?? []), build]);
+	}
+
+	return [...rows].sort(([a], [b]) => b - a).map(([bitDepth, builds]) => ({ bitDepth, builds }));
+}
 
 // URL-safe id for a family name, e.g. "Qwen 3.6" → "qwen-3-6". Lossy but stable,
 // and unique across the catalog since family names are.

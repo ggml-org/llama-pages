@@ -1,6 +1,6 @@
 <script lang="ts">
+	import { Button, Input } from '@ggml-org/llama-ui';
 	import { Mail } from '@lucide/svelte';
-	import { Button } from '$lib/components/ui/button';
 	import { NEWSLETTER_SUBSCRIBE_URL } from '$lib/constants';
 
 	// Mailcoach tag to add to the subscriber, e.g. which app they downloaded,
@@ -9,9 +9,8 @@
 </script>
 
 <!-- A band rather than a plain section: as plain text under the download
-     page's picture cards it was easy to miss entirely. The sky tint is the
-     site's one highlight, at /10 as the homepage uses it for fills, so the
-     band stands out from the gray cards without reading as a third step.
+     page's picture cards it was easy to miss entirely. The cards' sky, so
+     it belongs with them without reading as a third step.
      Text left and form right from md up; stacked on phones.
 
      From md up it's two columns that line up with the step cards' content
@@ -20,11 +19,11 @@
      starts where the second card's text does and the columns match the
      cards' text in width. -->
 <section
-	class="flex flex-col gap-6 rounded-2xl bg-highlight/10 p-6 md:grid md:grid-cols-2 md:items-center md:gap-16"
+	class="flex flex-col gap-6 rounded-2xl bg-(image:--gradient-day-sky) p-6 md:grid md:grid-cols-2 md:items-center md:gap-16 dark:bg-(image:--gradient-night-sky)"
 >
 	<div class="flex items-start gap-4">
 		<span
-			class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-background text-highlight"
+			class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-(--surface-lifted) text-foreground"
 		>
 			<Mail class="size-5" />
 		</span>
@@ -61,13 +60,13 @@
 
 		<label class="sr-only" for="newsletter-email">Your email address</label>
 
-		<input
+		<Input
 			id="newsletter-email"
 			type="email"
 			name="email"
 			required
 			placeholder="Your email address"
-			class="h-12 min-w-0 rounded-lg border border-border bg-background px-4 text-foreground placeholder:text-foreground/50 focus:border-foreground/30 focus:outline-none sm:flex-1 md:flex-none lg:flex-1"
+			class="h-control-lg rounded-lg px-4 sm:flex-1 md:flex-none lg:flex-1"
 		/>
 
 		<!-- Tags the click as the "Subscribe" goal, matching the Plausible

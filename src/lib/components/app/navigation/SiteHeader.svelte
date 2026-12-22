@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Button, Tooltip, TooltipSide } from '@ggml-org/llama-ui';
 	import { Monitor, Moon, Sun } from '@lucide/svelte';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -32,18 +33,15 @@
 		{ os: 'linux', url: LLAMA_CPP_REPO_URL }
 	];
 
-	// Nav links are full-strength text, like the GitHub link on the right --
-	// muted gray read as disabled. The current section sits on a soft gray
-	// pill, the site's `bg-foreground/6` chip tint. Every link carries the
-	// pill's padding, cancelled by equal negative margins, so the pill draws
-	// around the text without moving it or the header's height. No hover
-	// states: the pointer cursor already signals interactivity, and hover
-	// does nothing on touch screens.
+	// Ghost Buttons, the current section on the accent; negative margins keep
+	// the header's height.
 	function navLinkClass(active: boolean) {
-		return `-mx-2 -my-1 rounded-md px-2 py-1 text-foreground${active ? ' bg-foreground/6' : ''}`;
+		return `-mx-2 -my-1 px-2 text-[15px] font-normal text-foreground${active ? ' bg-accent text-accent-foreground' : ''}`;
 	}
 
 	const NEXT_MODE = { dark: 'system', light: 'dark', system: 'light' } as const;
+	const MODE_ICON = { dark: Moon, light: Sun, system: Monitor } as const;
+	const MODE_LABEL = { dark: 'Dark', light: 'Light', system: 'System' } as const;
 
 	function cycleMode() {
 		setMode(NEXT_MODE[userPrefersMode.current]);
@@ -64,21 +62,25 @@
 
 		<span aria-hidden="true" class="h-5 w-px bg-border"></span>
 
-		<a
-			href={resolve('/models')}
+		<Button
 			aria-current={onModels ? 'page' : undefined}
 			class={navLinkClass(onModels)}
+			href={resolve('/models')}
+			size="sm"
+			variant="ghost"
 		>
 			Models
-		</a>
+		</Button>
 
-		<a
-			href={resolve('/docs')}
+		<Button
 			aria-current={onDocs ? 'page' : undefined}
 			class={navLinkClass(onDocs)}
+			href={resolve('/docs')}
+			size="sm"
+			variant="ghost"
 		>
 			Docs
-		</a>
+		</Button>
 	</nav>
 
 	<div class="flex items-center gap-4 md:gap-6">
@@ -94,20 +96,29 @@
 			{/each}
 		{/if}
 
-		<button
-			type="button"
-			onclick={cycleMode}
-			class="-m-1.5 inline-flex cursor-pointer items-center rounded-md p-1.5 text-foreground/70"
-			aria-label="Theme: {userPrefersMode.current} (click to change)"
-			title="Theme: {userPrefersMode.current}"
-		>
-			{#if userPrefersMode.current === 'light'}
-				<Sun class="size-4" />
-			{:else if userPrefersMode.current === 'dark'}
-				<Moon class="size-4" />
-			{:else}
-				<Monitor class="size-4" />
-			{/if}
-		</button>
+		<!-- A ghost Button, not ActionIcon, whose hover stays transparent. -->
+		<Tooltip.Provider>
+			<Tooltip.Root>
+				<Tooltip.Trigger>
+					{#snippet child({ props })}
+						{@const ModeIcon = MODE_ICON[userPrefersMode.current]}
+						<Button
+							{...props}
+							aria-label="Theme: {MODE_LABEL[userPrefersMode.current]}"
+							class="-mx-2 -my-1 w-(--height-control-sm) px-0! text-foreground"
+							onclick={cycleMode}
+							size="sm"
+							variant="ghost"
+						>
+							<ModeIcon class="size-4" />
+						</Button>
+					{/snippet}
+				</Tooltip.Trigger>
+
+				<Tooltip.Content side={TooltipSide.BOTTOM}>
+					<p>{MODE_LABEL[userPrefersMode.current]}</p>
+				</Tooltip.Content>
+			</Tooltip.Root>
+		</Tooltip.Provider>
 	</div>
 </header>

@@ -1,18 +1,44 @@
 <script lang="ts">
 	import type { PageData } from './$types';
-	import { type Build, releasedFor, sizeLabel } from '$lib/catalog';
-	import { ModelsCatalogInstallDialog, ModelsCatalogSizeRow } from '$lib/components/app';
+	import {
+		Button,
+		ModelCapabilityIcons,
+		ModelMetadataItem,
+		ModelOrgAvatar,
+		summarizeSizes,
+		Switch,
+		Tooltip
+	} from '@ggml-org/llama-ui';
+	import { ArrowLeft, ArrowUpRight } from '@lucide/svelte';
+	import { resolve } from '$app/paths';
+	import {
+		type Build,
+		capabilitiesFor,
+		contextLengthFor,
+		makerOrgFor,
+		minMemGB,
+		paramsFor,
+		releasedFor,
+		sizeLabel
+	} from '$lib/catalog';
+	import { ModelsCatalogInstallDialog, ModelsCatalogSize } from '$lib/components/app';
 
 	let { data }: { data: PageData } = $props();
 	const family = $derived(data.family);
+	const capabilities = $derived(capabilitiesFor(family));
+	const org = $derived(makerOrgFor(family));
+	const mem = $derived(minMemGB(family));
+	const context = $derived(
+		Math.max(0, ...family.sizes.map((s) => contextLengthFor(s) ?? 0)) || null
+	);
 
-	// The build (plus its size, for the title) the install dialog is showing;
-	// null when closed. Same modal on every platform -- it varies its own copy
-	// by platform, see InstallDialog.
+	// The build (plus its size's label, for the title) the install dialog is
+	// showing; null when closed. Same modal on every platform -- it varies its
+	// own copy by platform, see InstallDialog.
 	let run = $state<{ build: Build; label: string } | null>(null);
 
 	// Whether to also show each size's smaller quantized builds. Off by default:
-	// every size leads with its canonical (highest-precision) build, and lower
+	// every size offers its canonical (highest-precision) build, and lower
 	// quants are opt-in -- mirroring the app, where they're strictly fallbacks.
 	let showQuantized = $state(false);
 	const hasQuantized = $derived(family.sizes.some((s) => s.builds.length > 1));
@@ -23,119 +49,132 @@
 	<meta name="description" content={family.description} />
 </svelte:head>
 
-<!-- Same outer container as the rest of the site so the pages share margins and
-     left edge. The per-size download table spans the full width, followed by
-     the family prose. -->
-<main class="mx-auto w-full max-w-6xl px-6 pt-8 pb-24 md:px-12">
-	<!-- Header, title-first: the family name leads at full size, with the
-	     release date and license as a byline under it and the one-line summary
-	     last -- headline / byline / standfirst. The brand isn't repeated here:
-	     the title contains it and the summary opens by naming the publisher.
-	     The license is labeled, since a bare "OpenMDW 1.1" or "MIT" after a
-	     date doesn't say what it is. -->
-	<header>
-		<h1 class="text-[30px] font-semibold tracking-tight">{family.name}</h1>
-		<div class="mt-2.5 text-[13px] text-muted-foreground">
-			<span class="tabular-nums">{releasedFor(family)}</span>
-			<span aria-hidden="true" class="mx-1">·</span>
-			<span>License: {family.license}</span>
-			{#if family.nonCommercial}
-				<span>(non-commercial)</span>
-			{/if}
-		</div>
-		<p class="mt-3 max-w-xl text-[15px] text-muted-foreground">
-			{#each family.description.split(/(\*\*[^*]+\*\*)/g) as part, i (i)}
-				{#if part.startsWith('**') && part.endsWith('**')}
-					<strong class="font-semibold">{part.slice(2, -2)}</strong>
-				{:else}
-					{part}
-				{/if}
-			{/each}
-		</p>
-		<!-- Decision and embedding models don't chat, and nothing else on the page says so --
-		     without this, installing one and finding no way to talk to it reads
-		     as a broken install. Names what it is and where to learn the API. -->
-		{#if family.decision}
-			<p class="mt-3 max-w-xl text-[15px] text-muted-foreground">
-				A decision model: it doesn’t chat — apps call it through the API to score the options of
-				typed questions.
-				<a
-					href="https://huggingface.co/blog/ggml-org/decision-models-in-llamacpp"
-					target="_blank"
-					rel="noopener"
-					class="whitespace-nowrap underline hover:text-foreground">How to use ↗</a
-				>
-			</p>
-		{:else if family.embedding}
-			<p class="mt-3 max-w-xl text-[15px] text-muted-foreground">
-				An embedding model: it doesn’t chat — apps call it through the API to turn input into
-				vectors for search and retrieval.
-				<a
-					href="https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md#post-v1embeddings-openai-compatible-embeddings-api"
-					target="_blank"
-					rel="noopener"
-					class="whitespace-nowrap underline hover:text-foreground">How to use ↗</a
-				>
-			</p>
-		{/if}
-	</header>
+<Tooltip.Provider>
+	<main class="mx-auto flex w-full max-w-6xl flex-col gap-14 px-6 pt-8 pb-24 md:gap-16 md:px-12">
+		<header class="flex flex-col gap-6">
+			<!-- pulled left so its arrow lines up with the avatar -->
+			<Button
+				class="-ml-2.5 w-fit text-muted-foreground"
+				href={resolve('/models')}
+				size="sm"
+				variant="ghost"
+			>
+				<ArrowLeft aria-hidden="true" />
+				Models
+			</Button>
 
-	<section class="mt-10">
-		<!-- Section header line: a heading on the left anchors the row, with the
-		     quantization toggle as the right-aligned control -- the one place the
-		     site explains what quantization is. The explanation sits on a second
-		     line under the label, always visible: it used to hide in an info
-		     icon's tooltip, which few people found. A switch rather than a
-		     checkbox, at the right edge and sized to span both lines, so the
-		     control and the two lines read as one unit, settings-row style. The
-		     whole thing is the label, so a click anywhere on it toggles. The
-		     heading sits at the bottom, level with the second line, just above
-		     the table it names. -->
-		<div class="mb-2 flex items-end justify-between gap-4">
-			<h2 class="text-[13px] text-muted-foreground">Sizes</h2>
+			<div class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1">
+				<!-- a touch taller than the name's capitals, to look the same height -->
+				<ModelOrgAvatar org={org ?? 'ggml-org'} size="size-8 md:size-9" />
+				<h1
+					class="flex flex-wrap items-center gap-x-3 gap-y-1 text-heading leading-tight tracking-[-0.015em] md:text-[1.75rem]"
+				>
+					{family.name}
+					<ModelCapabilityIcons
+						gapClass="gap-2"
+						iconSize="size-4"
+						modalities={{
+							audio: capabilities.audio,
+							video: capabilities.video,
+							vision: capabilities.vision
+						}}
+						supportsThinking={capabilities.reasoning}
+						supportsToolUse={capabilities.tools}
+					/>
+				</h1>
+				<p class="col-span-2 text-body-sm text-muted-foreground tabular-nums">
+					{#if org}by {org} ·{/if}
+					Released {releasedFor(family)}
+				</p>
+			</div>
+
+			<div class="flex max-w-2xl flex-col gap-3">
+				<p class="text-body text-pretty text-muted-foreground">
+					{#each family.description.split(/(\*\*[^*]+\*\*)/g) as part, i (i)}
+						{#if part.startsWith('**') && part.endsWith('**')}
+							<strong class="font-semibold text-foreground">{part.slice(2, -2)}</strong>
+						{:else}
+							{part}
+						{/if}
+					{/each}
+				</p>
+				<!-- Decision and embedding models don't chat, and nothing else on the page says so --
+				     without this, installing one and finding no way to talk to it reads
+				     as a broken install. Names what it is and where to learn the API. -->
+				{#if family.decision}
+					<p class="text-body-sm text-muted-foreground">
+						A decision model: it doesn’t chat. Apps call it through the API to score the options of
+						typed questions.
+						{@render external(
+							'https://huggingface.co/blog/ggml-org/decision-models-in-llamacpp',
+							'How to use'
+						)}
+					</p>
+				{:else if family.embedding}
+					<p class="text-body-sm text-muted-foreground">
+						An embedding model: it doesn’t chat. Apps call it through the API to turn input into
+						vectors for search and retrieval.
+						{@render external(
+							'https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md#post-v1embeddings-openai-compatible-embeddings-api',
+							'How to use'
+						)}
+					</p>
+				{/if}
+			</div>
+
+			<div class="flex flex-wrap items-center gap-1.5">
+				<ModelMetadataItem label="Parameters" value={summarizeSizes(family.sizes.map(paramsFor))} />
+				{#if context}
+					<ModelMetadataItem label="Context" value={context.toLocaleString('en-US')} />
+				{/if}
+				{#if mem}
+					<ModelMetadataItem label="Memory" value="{mem} GB+" />
+				{/if}
+				<ModelMetadataItem
+					label="License"
+					value={family.nonCommercial ? `${family.license}, non-commercial` : family.license}
+				/>
+			</div>
+		</header>
+
+		<div class="flex flex-col gap-10">
+			<!-- The one place the site explains quantization. -->
 			{#if hasQuantized}
-				<label class="flex cursor-pointer items-center gap-3 text-right select-none">
-					<span class="flex flex-col">
-						<span class="text-[13px] text-muted-foreground">Show smaller quantizations</span>
-						<span id="quantized-hint" class="text-[12px] text-muted-foreground/70">
+				<label
+					class="-mb-4 flex cursor-pointer items-center justify-between gap-4 self-stretch select-none sm:self-end"
+				>
+					<span class="flex flex-col sm:text-right">
+						<span class="text-body-sm">Show smaller quantizations</span>
+						<span id="quantized-hint" class="text-caption text-muted-foreground">
 							Less memory, at a small cost in quality
 						</span>
 					</span>
-					<!-- The switch: a visually hidden native checkbox (role="switch" so
-					     assistive tech announces on/off) drives the drawn track and thumb
-					     through peer-checked / peer-focus-visible. -->
-					<input
-						type="checkbox"
-						role="switch"
-						bind:checked={showQuantized}
-						aria-describedby="quantized-hint"
-						class="peer sr-only"
-					/>
-					<span
-						aria-hidden="true"
-						class="relative h-8 w-13 shrink-0 rounded-full bg-muted-foreground/25 transition-colors peer-checked:bg-sky-500 peer-focus-visible:ring-2 peer-focus-visible:ring-sky-500/50 peer-focus-visible:ring-offset-2 peer-checked:[&>span]:translate-x-5"
-					>
-						<span
-							class="absolute top-0.5 left-0.5 h-7 w-7 rounded-full bg-white transition-transform"
-						></span>
-					</span>
+					<Switch bind:checked={showQuantized} aria-describedby="quantized-hint" />
 				</label>
 			{/if}
+			{#each family.sizes as size (size.params)}
+				<ModelsCatalogSize
+					org={org ?? 'ggml-org'}
+					{showQuantized}
+					{size}
+					oninstall={(build, chosen) => (run = { build, label: sizeLabel(family, chosen) })}
+				/>
+			{/each}
 		</div>
+	</main>
+</Tooltip.Provider>
 
-		<table class="w-full text-left">
-			<tbody>
-				{#each family.sizes as s (s.params)}
-					<ModelsCatalogSizeRow
-						{family}
-						size={s}
-						{showQuantized}
-						oninstall={(build, size) => (run = { build, label: sizeLabel(family, size) })}
-					/>
-				{/each}
-			</tbody>
-		</table>
-	</section>
-</main>
+{#snippet external(href: string, label: string)}
+	<!-- only ever an outside URL, which resolve() is not for -->
+	<!-- eslint-disable svelte/no-navigation-without-resolve -->
+	<a
+		{href}
+		target="_blank"
+		rel="noopener"
+		class="inline-flex items-center gap-0.5 font-medium whitespace-nowrap text-foreground underline decoration-border underline-offset-3 hover:decoration-foreground"
+		>{label}<ArrowUpRight class="size-3.5" aria-hidden="true" /></a
+	>
+	<!-- eslint-enable svelte/no-navigation-without-resolve -->
+{/snippet}
 
 <ModelsCatalogInstallDialog bind:run />
