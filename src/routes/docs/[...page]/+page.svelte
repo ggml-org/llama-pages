@@ -153,20 +153,20 @@
 	   change with the theme. Body text is a touch softer than headings, for
 	   long reading (llama-design: soften with foreground/80, don't go gray). */
 	article {
-		--tw-prose-body: color-mix(in oklab, var(--foreground) 85%, transparent);
-		--tw-prose-headings: var(--foreground);
-		--tw-prose-lead: var(--foreground);
-		--tw-prose-links: var(--foreground);
-		--tw-prose-bold: var(--foreground);
-		--tw-prose-counters: var(--muted-foreground);
-		--tw-prose-bullets: var(--muted-foreground);
-		--tw-prose-hr: var(--border);
-		--tw-prose-quotes: var(--foreground);
-		--tw-prose-quote-borders: var(--border);
-		--tw-prose-captions: var(--muted-foreground);
-		--tw-prose-code: var(--foreground);
-		--tw-prose-th-borders: var(--border);
-		--tw-prose-td-borders: var(--border);
+		--tw-prose-body: color-mix(in oklab, var(--fg-default) 85%, transparent);
+		--tw-prose-headings: var(--fg-default);
+		--tw-prose-lead: var(--fg-default);
+		--tw-prose-links: var(--fg-default);
+		--tw-prose-bold: var(--fg-default);
+		--tw-prose-counters: var(--fg-muted);
+		--tw-prose-bullets: var(--fg-muted);
+		--tw-prose-hr: var(--line-default);
+		--tw-prose-quotes: var(--fg-default);
+		--tw-prose-quote-borders: var(--line-default);
+		--tw-prose-captions: var(--fg-muted);
+		--tw-prose-code: var(--fg-default);
+		--tw-prose-th-borders: var(--line-default);
+		--tw-prose-td-borders: var(--line-default);
 	}
 
 	/* Room for the "Copy page" control beside the title (see above). */
@@ -183,15 +183,14 @@
 
 	/* Each code block is a box with the copy button in its top-right corner.
 	   Code panels are light in light mode on llama.app (see llama-design).
-	   The global prism theme strips pre box styling with !important (the
-	   homepage install widget provides its own container), so the box lives
-	   on the wrapper and the pre is reset with higher specificity. */
+	   The box lives on the wrapper, and the pre is reset with higher
+	   specificity. */
 	article :global(.code-block) {
 		position: relative;
 		margin-block: 1.5em;
-		border: 1px solid var(--border);
+		border: 1px solid var(--line-default);
 		border-radius: calc(var(--radius) + 4px);
-		background: var(--code-background);
+		background: var(--surface-code);
 	}
 
 	/* Backed by the panel color, so a long first line scrolled under it
@@ -200,7 +199,7 @@
 		position: absolute;
 		top: 0.625rem;
 		right: 0.625rem;
-		background: var(--code-background);
+		background: var(--surface-code);
 	}
 
 	/* Lines don't wrap: wrapping breaks a command or a column of aligned
@@ -213,7 +212,7 @@
 		border: none !important;
 		border-radius: 0 !important;
 		background: transparent !important;
-		color: var(--code-foreground);
+		color: var(--fg-code);
 		font-size: 0.8125rem;
 		line-height: 1.7;
 		overflow-x: auto !important;

@@ -15,8 +15,8 @@
 	// that dialog it opens and closes instantly, with no fade: playback has
 	// to start in the click itself (see show), so the video played while
 	// the page was still dimming.
+	import { Button } from '@ggml-org/llama-ui';
 	import { Play, X } from '@lucide/svelte';
-	import { Button } from '$lib/components/ui/button';
 
 	// Shown on the button: knowing it's short makes the click an easy yes.
 	// Hardcoded rather than read from the video, which isn't loaded until the

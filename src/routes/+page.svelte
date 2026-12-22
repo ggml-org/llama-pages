@@ -29,6 +29,8 @@
 	// than "your Mac". The switching is done with `data-os-only` (see
 	// app.css) rather than in Svelte, so the prerendered page never flashes
 	// the wrong OS's button before hydration.
+	import { Button } from '@ggml-org/llama-ui';
+	import { highlightCode } from '@ggml-org/llama-ui/code';
 	import {
 		ArrowDown,
 		ArrowRight,
@@ -67,7 +69,6 @@
 		MicrosoftStoreBadge,
 		SfSymbol
 	} from '$lib/components/app';
-	import { Button } from '$lib/components/ui/button';
 	import {
 		LLAMA_CPP_REPO_URL,
 		MACOS_REPO_URL,
@@ -75,7 +76,6 @@
 		SITE_TITLE,
 		WINDOWS_REPO_URL
 	} from '$lib/constants';
-	import Prism from '$lib/prism';
 	import type { Snippet } from 'svelte';
 
 	// -- "Open source" link -------------------------------------------------------
@@ -204,7 +204,7 @@
     "model": "ggml-org/gpt-oss-20b-GGUF:MXFP4",
     "messages": [{"role": "user", "content": "Hi!"}]
   }'`;
-	const API_CALL_HTML = Prism.highlight(API_CALL, Prism.languages.bash, 'bash');
+	const API_CALL_HTML = highlightCode(API_CALL, 'bash');
 
 	// -- Install commands ---------------------------------------------------------------
 	//
@@ -371,7 +371,7 @@
 			<code class="min-w-0 flex-1 font-mono wrap-break-word text-foreground"
 				>{#each commandWords(text) as { kind, word }, i (i)}<span
 						class={{
-							'text-highlight': kind === 'program',
+							'text-(--fill-info)': kind === 'program',
 							'text-muted-foreground': kind === 'flag' || kind === 'pipe'
 						}}>{word}</span
 					>{/each}</code
@@ -735,7 +735,7 @@
 		     from the panel's edge. Only one picture shows (data-os-only), so the
 		     grid only ever holds the two. -->
 		<div
-			class="grid gap-6 overflow-hidden rounded-2xl bg-[radial-gradient(ellipse_at_15%_10%,#dcecfb_0%,transparent_55%),radial-gradient(ellipse_at_90%_95%,#e8f2fc_0%,transparent_50%),linear-gradient(160deg,#c4ddf6_0%,#d0e4f7_55%,#dfecf9_100%)] p-6 md:grid-cols-[1fr_21rem] md:items-center md:gap-x-10 md:p-12 dark:bg-[radial-gradient(ellipse_at_15%_10%,#22385c_0%,transparent_55%),radial-gradient(ellipse_at_90%_95%,#1e3752_0%,transparent_50%),linear-gradient(160deg,#152238_0%,#172a42_55%,#1a3049_100%)]"
+			class="grid gap-6 overflow-hidden rounded-2xl bg-(image:--gradient-day-sky) p-6 md:grid-cols-[1fr_21rem] md:items-center md:gap-x-10 md:p-12 dark:bg-(image:--gradient-night-sky)"
 		>
 			<!-- macOS menu bar. No background of its own: in current macOS the
 			     bar is transparent, with the icons straight on the wallpaper.
@@ -1045,7 +1045,7 @@
 					{@render paramsChip(EXAMPLE_MODEL.params)}
 				</span>
 				<span class="flex items-center gap-1.5 text-xs text-muted-foreground">
-					<Check class="size-3.5 text-highlight" />
+					<Check class="size-3.5 text-(--fill-info)" />
 					<!-- One span, so the flex gap doesn't also land between
 					     "your" and "Mac". -->
 					<span>Chosen by Llama, for your {@render macOr('computer')}</span>
@@ -1074,7 +1074,7 @@
 						     just noise when read aloud. -->
 						<span
 							aria-hidden="true"
-							class="shrink-0 rounded-full bg-highlight/10 px-2 py-0.5 text-[11px] font-medium text-highlight"
+							class="shrink-0 rounded-full bg-surface-info px-2 py-0.5 text-[11px] font-medium text-(--fill-info)"
 							>Auto</span
 						>
 					</li>
@@ -1229,7 +1229,7 @@
 			<svg
 				viewBox="0 0 200 112"
 				preserveAspectRatio="none"
-				class="absolute inset-0 size-full text-highlight"
+				class="absolute inset-0 size-full text-(--fill-info)"
 				fill="none"
 			>
 				<path d="M20 112V8.5H80V112Z" fill="currentColor" fill-opacity="0.22" />
@@ -1444,15 +1444,15 @@
 					</span>
 					<CopyButton text={API_CALL} what="code" class="p-2 text-white/45" />
 				</div>
-				<!-- `terminal-code` gives the tokens a palette made for panels that
-				     are dark in both themes (prism-theme.css).
+				<!-- `dark` gives the tokens code.css's dark colours, as the panel is
+				     dark in both themes.
 				     Kept to its line breaks, and scrolls sideways on phones rather
-				     than wrapping the JSON. The HTML is Prism's output for our own
-				     constant. -->
+				     than wrapping the JSON. The HTML is highlightCode's output for our
+				     own constant. -->
 				<!-- eslint-disable svelte/no-at-html-tags -->
-				<div class="terminal-code overflow-x-auto p-5">
+				<div class="dark overflow-x-auto p-5">
 					<p class="whitespace-pre">
-						<span class="mr-[1ch] text-accent select-none">$</span>{@html API_CALL_HTML}
+						<span class="mr-[1ch] text-white/45 select-none">$</span>{@html API_CALL_HTML}
 					</p>
 				</div>
 				<!-- eslint-enable svelte/no-at-html-tags -->
@@ -1536,13 +1536,13 @@
 								>
 							{/each}
 						</div>
-						<div class="flex rounded-lg border border-highlight/40 bg-highlight/10">
+						<div class="flex rounded-lg border border-line-info-soft bg-surface-info">
 							<span
-								class="my-3 flex items-center gap-1.5 border-r border-highlight/25 px-4 font-medium"
+								class="my-3 flex items-center gap-1.5 border-r border-line-info-soft px-4 font-medium"
 							>
 								<Logo --logo-height="0.625rem" /> Llama
 							</span>
-							<div class="flex flex-1 flex-col divide-y divide-highlight/25 px-3">
+							<div class="flex flex-1 flex-col divide-y divide-line-info-soft px-3">
 								{@render layerRows()}
 							</div>
 						</div>

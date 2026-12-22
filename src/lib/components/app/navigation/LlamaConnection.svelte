@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Button, Input, Popover } from '@ggml-org/llama-ui';
 	import { resolve } from '$app/paths';
 	import { llamaServerLabel, parseLlamaServerInput, saveLlamaServerUrl } from '$lib/docs/llama-app';
 	import {
@@ -24,6 +25,7 @@
 
 	const base = $derived($llamaModels.base);
 	const status = $derived($llamaModels.status);
+	// Why the last check failed, as far as the browser can tell.
 	const problem = $derived($llamaModels.problem);
 	// The address in full (`localhost:9931`), set in mono like other literals.
 	const address = $derived(hostOf(base));
@@ -36,11 +38,10 @@
 		unknown: ', can’t reach'
 	} as const;
 
+	let container = $state<HTMLDivElement | null>(null);
 	let open = $state(false);
 	let serverInput = $state('');
 	let inputError = $state('');
-	let container: HTMLElement | undefined = $state();
-	let trigger: HTMLButtonElement | undefined = $state();
 
 	function hostOf(url: string): string {
 		try {
@@ -50,17 +51,13 @@
 		}
 	}
 
-	function toggle() {
-		if (open) {
-			close();
-
-			return;
+	// Each opening resets the form to the current port.
+	function onOpenChange(next: boolean) {
+		if (next) {
+			inputError = '';
+			// Entered as just the port, the way the app's Settings show it.
+			serverInput = llamaServerLabel(base).slice(1);
 		}
-
-		open = true;
-		inputError = '';
-		// Entered as just the port, the way the app's Settings show it.
-		serverInput = llamaServerLabel(base).slice(1);
 	}
 
 	function close() {
@@ -74,13 +71,11 @@
 		}
 
 		event.preventDefault();
+		open = true;
+		onOpenChange(true);
 
-		if (!open) {
-			toggle();
-		}
-
-		// Brings the header into view too, if the page is scrolled.
-		trigger?.focus();
+		// Focusing also scrolls the header into view.
+		container.querySelector('button')?.focus();
 	}
 
 	function connect() {
@@ -108,44 +103,28 @@
 		// address; the popover stays open to show how that went.
 		saveLlamaServerUrl(next);
 	}
-
-	// The composed path rather than contains(event.target): several buttons
-	// here (Connect, Save) remove themselves when clicked, and a
-	// detached target would read as a click outside, closing the popover.
-	function onWindowClick(event: MouseEvent) {
-		if (open && container && !event.composedPath().includes(container)) {
-			close();
-		}
-	}
-
-	function onWindowKeydown(event: KeyboardEvent) {
-		if (open && event.key === 'Escape') {
-			close();
-			trigger?.focus();
-		}
-	}
 </script>
-
-<svelte:window onclick={onWindowClick} onkeydown={onWindowKeydown} />
 
 {#snippet dot()}
 	<span
 		aria-hidden="true"
-		class="size-1.75 shrink-0 rounded-full {status === 'off'
+		class="size-2 shrink-0 rounded-full {status === 'off'
 			? 'border-[1.5px] border-muted-foreground'
 			: status === 'checking'
 				? 'animate-pulse bg-muted-foreground'
 				: status === 'ready'
-					? 'bg-green-500'
-					: 'bg-orange-400'}"
+					? 'status-lamp orb-success'
+					: 'status-lamp orb-warning'}"
 	></span>
 {/snippet}
 
 {#snippet serverForm()}
 	<form onsubmit={saveServer} class="mt-3">
-		<label for="llama-connection-server" class="block text-xs text-muted-foreground"> Port </label>
+		<label for="llama-connection-server" class="block text-caption text-muted-foreground"
+			>Port</label
+		>
 		<div class="mt-1.5 flex gap-2">
-			<input
+			<Input
 				id="llama-connection-server"
 				bind:value={serverInput}
 				oninput={() => (inputError = '')}
@@ -153,14 +132,12 @@
 				placeholder="9931"
 				aria-invalid={!!inputError}
 				aria-describedby={inputError ? 'llama-connection-server-error' : undefined}
-				class="h-8 min-w-0 flex-1 rounded-lg border border-border bg-background px-2.5 font-mono text-[13px] focus-visible:outline-2 focus-visible:outline-ring"
+				class="h-control-sm flex-1 px-2.5 font-mono md:text-body-sm"
 			/>
-			<button type="submit" class="h-8 cursor-pointer rounded-lg bg-muted px-3.5 text-[13px]">
-				Save
-			</button>
+			<Button size="sm" type="submit" variant="secondary">Save</Button>
 		</div>
 		{#if inputError}
-			<p id="llama-connection-server-error" role="alert" class="mt-1.5 text-xs text-destructive">
+			<p id="llama-connection-server-error" role="alert" class="mt-1.5 text-caption text-fg-danger">
 				{inputError}
 			</p>
 		{/if}
@@ -173,62 +150,59 @@
      just reads the result (the catalog marks downloaded models). Nothing
      contacts the server until "Connect" is clicked, so Chrome's Local
      Network Access prompt follows that click instead of greeting visitors.
-     A pill with a status dot rather than a nav link, so it reads as a
-     control with a state; the popover is where the explaining happens.
+     A button with a status lamp, so it reads as a control with a state; the
+     popover does the explaining.
      Hidden on phones and on Linux, which can't run the app; on Windows, the
      app's server answers on the same port. Hidden in Safari too: it blocks
      an https page's requests to http://localhost outright, with no prompt
      to allow them, so connecting could only ever fail there. -->
+<!-- -my-1, like the header's other buttons. -->
 <div
 	bind:this={container}
 	data-os-only="mac windows"
 	data-hidden-in-safari
-	class="relative hidden sm:block"
+	class="-my-1 hidden sm:block"
 >
-	<button
-		bind:this={trigger}
-		type="button"
-		onclick={toggle}
-		aria-expanded={open}
-		aria-controls="llama-connection-popover"
-		class="inline-flex h-7.5 cursor-pointer items-center gap-2 rounded-full border border-border px-3 text-[13px] whitespace-nowrap {status ===
-		'off'
-			? 'text-muted-foreground'
-			: 'text-foreground'} {open ? 'bg-foreground/6' : ''}"
-	>
-		<!-- The dot follows the name, like the star count after "GitHub" next
+	<Popover.Root bind:open {onOpenChange}>
+		<Popover.Trigger>
+			{#snippet child({ props })}
+				<Button
+					{...props}
+					class={status === 'off' ? 'text-muted-foreground' : ''}
+					size="sm"
+					variant={status === 'off' ? 'ghost' : 'tertiary'}
+				>
+					<!-- The dot follows the name, like the star count after "GitHub" next
 		     to it and the status dot in the app's own menu. Hollow while not
-		     connected, so the pill keeps one shape in every state and only the
+		     connected, so the button keeps one shape in every state and only the
 		     dot changes as it connects. -->
-		<span
-			>{status === 'off' ? 'Connect Llama' : 'Llama'}<span class="sr-only"
-				>{STATUS_TEXT[status]}</span
-			></span
-		>
-		{@render dot()}
-	</button>
+					<span
+						>{status === 'off' ? 'Connect Llama' : 'Llama'}<span class="sr-only"
+							>{STATUS_TEXT[status]}</span
+						></span
+					>
+					{@render dot()}
+				</Button>
+			{/snippet}
+		</Popover.Trigger>
 
-	{#if open}
-		<div
-			id="llama-connection-popover"
-			class="absolute top-full right-0 z-50 mt-2 w-80 rounded-xl border border-border bg-background p-4 text-left shadow-md"
-		>
+		<Popover.Content align="end" class="w-80 rounded-lg text-left" sideOffset={8}>
 			<div aria-live="polite">
 				{#if status === 'off'}
-					<p class="text-sm font-semibold">Connect Llama</p>
-					<p class="mt-1.5 text-[13px] leading-relaxed text-foreground/80">
+					<p class="text-label font-semibold">Connect Llama</p>
+					<p class="mt-1.5 text-body-sm text-foreground/80">
 						See which models you’ve already downloaded, and start a chat with any of them from this
 						site.
 					</p>
-					<p class="mt-2 text-xs leading-relaxed text-muted-foreground">
+					<p class="mt-2 text-caption text-muted-foreground">
 						Llama needs to be running on this computer. Your browser will ask you to allow the
 						connection.
 					</p>
 				{:else}
-					<!-- The state in words, with the pill's dot trailing it -- a
+					<!-- The state in words, with the button's dot trailing it -- a
 					     touch of color that leaves the address lined up under the
 					     title. -->
-					<p class="flex items-center gap-2 text-sm font-semibold">
+					<p class="flex items-center gap-2 text-label font-semibold">
 						{#if status === 'checking'}
 							Connecting to Llama…
 						{:else if status === 'ready'}
@@ -238,8 +212,8 @@
 						{/if}
 						{@render dot()}
 					</p>
-					<p class="mt-1 font-mono text-xs text-muted-foreground">{address}</p>
-					<p class="mt-2.5 text-[13px] leading-relaxed text-foreground/80">
+					<p class="mt-1 font-mono text-caption text-muted-foreground">{address}</p>
+					<p class="mt-2.5 text-body-sm text-foreground/80">
 						{#if status === 'checking'}
 							If your browser asks, allow the connection.
 						{:else if status === 'ready'}
@@ -274,12 +248,12 @@
 			{#if status === 'unknown' && problem !== 'blocked'}
 				{@render serverForm()}
 				{#if problem === 'rejected'}
-					<p class="mt-2.5 text-xs leading-relaxed text-muted-foreground">
+					<p class="mt-2.5 text-caption text-muted-foreground">
 						If it’s your own llama-server, its <code class="font-mono">--cors-origins</code> has to
 						allow {location.origin}.
 					</p>
 				{:else if !problem}
-					<p class="mt-2.5 text-xs leading-relaxed text-muted-foreground">
+					<p class="mt-2.5 text-caption text-muted-foreground">
 						Blocked your browser’s prompt? Allow it in this site’s settings.
 					</p>
 				{/if}
@@ -291,28 +265,16 @@
 			     link rides along wherever the app may simply be missing. -->
 			<div class="mt-3.5 flex items-center gap-3">
 				{#if status === 'off'}
-					<button
-						type="button"
-						onclick={connect}
-						class="h-8 cursor-pointer rounded-lg bg-primary px-3.5 text-[13px] font-medium text-primary-foreground"
-					>
-						Connect
-					</button>
+					<Button onclick={connect} size="sm">Connect</Button>
 				{:else}
-					<button
-						type="button"
-						onclick={disconnect}
-						class="h-8 cursor-pointer rounded-lg bg-muted px-3.5 text-[13px]"
-					>
-						Disconnect
-					</button>
+					<Button onclick={disconnect} size="sm" variant="secondary">Disconnect</Button>
 				{/if}
 				{#if status === 'off' || (status === 'unknown' && (!problem || problem === 'not-running'))}
-					<span class="text-[13px] text-muted-foreground">
+					<span class="text-body-sm text-muted-foreground">
 						Don’t have it? <a href={resolve('/')} onclick={close} class="underline">Get Llama</a>
 					</span>
 				{/if}
 			</div>
-		</div>
-	{/if}
+		</Popover.Content>
+	</Popover.Root>
 </div>
