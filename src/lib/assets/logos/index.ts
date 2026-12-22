@@ -15,6 +15,8 @@ import deepseek from './deepseek.svg?raw';
 import gemma from './gemma.svg?raw';
 // GLM models are made by Z.ai, so we use the Z brand logo for that brand.
 import glm from './glm.svg?raw';
+// Inkling's ink splash alone, without the grid drawn over it.
+import inkling from './inkling.svg?raw';
 import liquid from './liquid.svg?raw';
 import meta from './meta.svg?raw';
 import mistral from './mistral.svg?raw';
@@ -31,6 +33,7 @@ const byBrand: Record<string, string> = {
 	DeepSeek: deepseek,
 	Gemma: gemma,
 	GLM: glm,
+	Inkling: inkling,
 	Laguna: poolside,
 	'Liquid AI': liquid,
 	Meta: meta,

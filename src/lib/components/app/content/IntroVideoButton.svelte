@@ -15,8 +15,9 @@
 	// that dialog it opens and closes instantly, with no fade: playback has
 	// to start in the click itself (see show), so the video played while
 	// the page was still dimming.
+	import { Button } from '@ggml-org/llama-ui';
 	import { Play, X } from '@lucide/svelte';
-	import { Button } from '$lib/components/ui/button';
+	import { LANDING_CTA_CLASS } from '$lib/constants';
 
 	// Shown on the button: knowing it's short makes the click an easy yes.
 	// Hardcoded rather than read from the video, which isn't loaded until the
@@ -115,7 +116,7 @@
 	}
 </script>
 
-<Button data-os-only={os} onclick={show} size="lg" variant="outline">
+<Button data-os-only={os} onclick={show} size="lg" class={LANDING_CTA_CLASS} variant="outline">
 	<Play class="size-4" />
 	Watch the intro
 	<span class="text-muted-foreground tabular-nums">{DURATION}</span>

@@ -7,12 +7,6 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="text-scale" content="scale" />
-		<link rel="preconnect" href="https://fonts.googleapis.com" />
-		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-		<link
-			rel="stylesheet"
-			href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&display=swap"
-		/>
 		<!-- The visitor's OS, for per-OS content like the homepage's download
 		     buttons. Set here, before the first paint, rather than from Svelte:
 		     the pages are prerendered, so anything decided after hydration
@@ -47,6 +41,28 @@
 					document.documentElement.dataset.browser = 'safari';
 				}
 			})();
+		</script>
+		<!-- A press skips the entrance delays (`unveil`, app.css); inline so it
+		     works before hydration. Clocks are shifted so fades don't jump. -->
+		<script>
+			addEventListener(
+				'pointerdown',
+				function () {
+					var unveils = document.getAnimations().filter(function (animation) {
+						return ['unveil', 'unveil-fade'].includes(animation.animationName);
+					});
+					var clocks = unveils.map(function (animation) {
+						return Math.max(0, animation.currentTime - animation.effect.getTiming().delay);
+					});
+
+					document.documentElement.setAttribute('data-unveil-skipped', '');
+
+					unveils.forEach(function (animation, i) {
+						animation.currentTime = clocks[i];
+					});
+				},
+				{ capture: true, once: true }
+			);
 		</script>
 		<!-- Privacy-friendly analytics by Plausible -->
 		<script async src="https://plausible.io/js/pa-YE0Tz1s09if09L7MI7nXR.js"></script>

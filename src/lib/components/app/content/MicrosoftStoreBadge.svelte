@@ -111,9 +111,9 @@
 
 <style>
 	/* The badge is 48px tall to match the site's size="lg" buttons (h-12)
-	   beside it; its large image is 104px by default. The width follows the
-	   artwork, since localized badges are wider than English's 161×44
-	   (German is 183×44).
+	   beside it; its large image is 104px by default. The width is the
+	   English artwork's 161×44, so it's known before the image loads
+	   (localized badges are wider: German is 183×44).
 
 	   The artwork draws a faint outline around its fill (about 1.1px at
 	   this size), with tighter corners than the buttons -- rounded like
@@ -125,9 +125,16 @@
 	   not a clip-path on the image, does the cutting because the browser
 	   snaps a box's edges to whole pixels, like the buttons' -- a clip-path
 	   edge at a fractional position blurs into a grey line. */
+	ms-store-badge,
+	ms-store-badge img {
+		--store-badge-width: calc(50px * 161 / 44);
+	}
+
 	ms-store-badge {
 		display: inline-block;
+		min-width: calc(var(--store-badge-width) - 4px);
 		height: 46px;
+		background: var(--action-primary);
 		margin: 1px 0;
 		overflow: hidden;
 		border-radius: calc(var(--radius) - 1px);
@@ -144,6 +151,11 @@
 		max-width: none;
 		margin: -2px;
 		border-radius: 0;
+	}
+
+	ms-store-badge img {
+		width: var(--store-badge-width);
+		overflow: hidden;
 	}
 
 	/* Which fallback image shows (see the markup): the dark badge, or the

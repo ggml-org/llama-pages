@@ -1,15 +1,15 @@
+<!-- Marks a model already in the visitor's Llama as loaded or downloaded. -->
 <script lang="ts">
-	import { Check } from '@lucide/svelte';
+	import { Badge } from '@ggml-org/llama-ui';
 	import { localModelLabel } from '$lib/models/local-models';
 
 	let { loaded = false, quants }: { loaded?: boolean; quants?: string } = $props();
 </script>
 
-<span
-	class="inline-flex items-center gap-1 text-xs font-normal whitespace-nowrap {loaded
-		? 'text-blue-700 dark:text-blue-400'
-		: 'text-green-700 dark:text-green-400'}"
+<Badge
+	class="font-normal"
+	title="{localModelLabel(loaded)}{quants ? `: ${quants}` : ''}"
+	variant={loaded ? 'success' : 'secondary'}
 >
-	<Check class="size-3" aria-hidden="true" />
-	{localModelLabel(loaded)}{quants ? `: ${quants}` : ''}
-</span>
+	{loaded ? 'Loaded' : 'Downloaded'}
+</Badge>

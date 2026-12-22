@@ -15,6 +15,19 @@
 	// icons size themselves from the surrounding font size: in a bar set in
 	// text-xs, they come out roughly as tall as the clock's capitals, as in
 	// the real bar.
+	//
+	// The moon comes from AppKit instead, at twice the scale:
+	// `NSImage(systemSymbolName:)` at 100pt, medium, and its symbol rep's
+	// `outlinePath`, so its height is the viewBox height x 0.6em / 100.
+	// Bluetooth has no public symbol: its rune is drawn here, as a stroke.
+	interface Icon {
+		d: string;
+		height: string;
+		/** Stroke width, for an icon drawn as a line. */
+		stroke?: number;
+		viewBox: string;
+	}
+
 	const icons = {
 		// `battery.100percent.bolt`
 		battery: {
@@ -22,11 +35,23 @@
 			height: 'h-[0.83em]',
 			viewBox: '0 0 147 69'
 		},
+		bluetooth: {
+			d: 'M8 31L52 75L30 97L30 7L52 29L8 73',
+			height: 'h-[1.25em]',
+			stroke: 9,
+			viewBox: '0 0 60 104'
+		},
 		// `switch.2`
 		controlCenter: {
 			d: 'M21.56 94.88L72.61 94.88C84.63 94.88 94.21 86.42 94.21 74.13C94.21 61.84 84.63 53.38 72.61 53.38L21.56 53.38C9.53 53.38 0 61.84 0 74.13C0 86.42 9.53 94.88 21.56 94.88ZM58.69 86.13C51.82 86.13 46.28 81.23 46.28 74.08C46.28 66.97 51.82 62.07 58.69 62.07L73.46 62.07C80.38 62.07 85.87 66.97 85.87 74.12C85.87 81.23 80.38 86.13 73.46 86.13ZM23.69 45.88L70.48 45.88C83.83 45.88 94.21 36.63 94.21 22.94C94.21 9.25 83.83 0 70.48 0L23.69 0C10.38 0 0 9.25 0 22.94C0 36.63 10.38 45.88 23.69 45.88ZM23.69 37.1C15.53 37.1 9.07 31.43 9.07 22.94C9.07 14.45 15.53 8.78 23.69 8.78L70.48 8.78C78.67 8.78 85.1 14.46 85.1 22.94C85.1 31.42 78.67 37.1 70.48 37.1ZM23.69 33.91L37.69 33.91C43.95 33.91 49.03 29.45 49.03 22.94C49.03 16.39 43.95 11.92 37.69 11.92L23.69 11.92C17.42 11.92 12.35 16.39 12.35 22.9C12.35 29.45 17.42 33.91 23.69 33.91Z',
 			height: 'h-[1.15em]',
 			viewBox: '0 0 95 96'
+		},
+		// `moon.fill`
+		moon: {
+			d: 'M102.64 197.91C145.01 197.91 180 172.46 195.52 138.91C199.4 130.53 193.81 125.28 186.4 127.95C178.74 130.74 166.6 133.17 155.71 133.17C98.62 133.17 66.04 100.67 66.04 43.57C66.04 32.7 68.65 20.17 72.29 11.17C75.75 2.86 69.96 -2.48 61.74 1.17C26.38 16.53 0 52.53 0 95.27C0 151.91 46 197.91 102.64 197.91Z',
+			height: 'h-[1.19em]',
+			viewBox: '0 0 197 198'
 		},
 		// `speaker.wave.2.fill`
 		sound: {
@@ -46,7 +71,7 @@
 			height: 'h-[1em]',
 			viewBox: '0 0 110 83'
 		}
-	};
+	} satisfies Record<string, Icon>;
 
 	export type MacStatusIconName = keyof typeof icons;
 </script>
@@ -59,13 +84,21 @@
 
 	let { class: cls = '', name }: Props = $props();
 
-	let icon = $derived(icons[name]);
+	let icon: Icon = $derived(icons[name]);
 </script>
 
 <!-- overflow-visible: the paths run to within ~0.1px of the viewBox edge,
      and the bar's justify-between puts each icon at a fractional position
      that gets snapped to the pixel grid -- clipped to its box, an icon lost
      its edge pixels (Control Center's rounded right end came out flat). -->
-<svg viewBox={icon.viewBox} class="{icon.height} w-auto overflow-visible {cls}" fill="currentColor">
+<svg
+	viewBox={icon.viewBox}
+	class="{icon.height} w-auto overflow-visible {cls}"
+	fill={icon.stroke ? 'none' : 'currentColor'}
+	stroke={icon.stroke ? 'currentColor' : undefined}
+	stroke-width={icon.stroke}
+	stroke-linecap="round"
+	stroke-linejoin="round"
+>
 	<path d={icon.d} />
 </svg>

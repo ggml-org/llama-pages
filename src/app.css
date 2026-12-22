@@ -1,156 +1,174 @@
 @import 'tailwindcss';
 
+/* Llama UI's enter/exit animations; the consumer must import it. */
 @import 'tw-animate-css';
+
+/* Brand colours; must come before Llama UI's theme, which builds on them. */
+@import '@ggml-org/llama-brand/css/colors.css';
+
+@import '@ggml-org/llama-ui/theme.css';
 
 @import 'shadcn-svelte/tailwind.css';
 
 @plugin '@tailwindcss/typography';
 
-@custom-variant dark (&:is(.dark *));
-
-/* Relative rather than `$lib` so prettier-plugin-tailwindcss can resolve this
-   file on its own -- it reads app.css as its `tailwindStylesheet` (see
-   .prettierrc) and doesn't know about Vite aliases. */
-@import './lib/styles/prism-theme.css';
-
-:root {
-	--radius: 0.625rem;
-	--background: oklch(1 0 0);
-	--foreground: oklch(0.145 0 0);
-	--card: oklch(1 0 0);
-	--card-foreground: oklch(0.145 0 0);
-	--popover: oklch(1 0 0);
-	--popover-foreground: oklch(0.145 0 0);
-	--primary: oklch(0.205 0 0);
-	--primary-foreground: oklch(0.985 0 0);
-	--secondary: oklch(0.95 0 0);
-	--secondary-foreground: oklch(0.205 0 0);
-	--muted: oklch(0.97 0 0);
-	--muted-foreground: oklch(0.556 0 0);
-	--accent: oklch(0.671967 0.201986 42.2057);
-	--accent-foreground: oklch(0.671967 0.201986 42.2057);
-	--destructive: oklch(0.577 0.245 27.325);
-	--border: oklch(0.875 0 0);
-	--input: oklch(0.92 0 0);
-	--ring: oklch(0.708 0 0);
-	--chart-1: oklch(0.646 0.222 41.116);
-	--chart-2: oklch(0.6 0.118 184.704);
-	--chart-3: oklch(0.398 0.07 227.392);
-	--chart-4: oklch(0.828 0.189 84.429);
-	--chart-5: oklch(0.769 0.188 70.08);
-	--sidebar: oklch(0.985 0 0);
-	--sidebar-foreground: oklch(0.145 0 0);
-	--sidebar-primary: oklch(0.205 0 0);
-	--sidebar-primary-foreground: oklch(0.985 0 0);
-	--sidebar-accent: oklch(0.97 0 0);
-	--sidebar-accent-foreground: oklch(0.205 0 0);
-	--sidebar-border: oklch(0.922 0 0);
-	--sidebar-ring: oklch(0.708 0 0);
-	--code-background: oklch(0.985 0 0);
-	--code-foreground: oklch(0.145 0 0);
-	/* The site's one highlight color, sky blue (see llama-design): Tailwind's
-	   sky-600. Tints are opacity modifiers (`bg-highlight/10`), so dark mode
-	   needs only this one value swapped. sky-700 would give small text AA
-	   contrast, but its tints turn a dull gray-blue. */
-	--highlight: oklch(58.8% 0.158 241.966);
-	--layer-popover: 1000000;
-
-	--chat-form-area-height: 8rem;
-	--chat-form-area-offset: 2rem;
-	--max-message-height: max(24rem, min(80dvh, calc(100dvh - var(--chat-form-area-height) - 12rem)));
-}
-
-@media (min-width: 640px) {
-	:root {
-		--chat-form-area-height: 24rem;
-		--chat-form-area-offset: 12rem;
-	}
-}
-
-.dark {
-	--background: oklch(0.16 0 0);
-	--foreground: oklch(0.985 0 0);
-	--card: oklch(0.205 0 0);
-	--card-foreground: oklch(0.985 0 0);
-	--popover: oklch(0.205 0 0);
-	--popover-foreground: oklch(0.985 0 0);
-	--primary: oklch(0.922 0 0);
-	--primary-foreground: oklch(0.205 0 0);
-	--secondary: oklch(0.29 0 0);
-	--secondary-foreground: oklch(0.985 0 0);
-	--muted: oklch(0.269 0 0);
-	--muted-foreground: oklch(0.708 0 0);
-	/*--accent: oklch(0.269 0 0);
-	--accent-foreground: oklch(0.985 0 0);*/
-	--destructive: oklch(0.704 0.191 22.216);
-	--border: oklch(1 0 0 / 15%);
-	--input: oklch(1 0 0 / 30%);
-	--ring: oklch(0.556 0 0);
-	--chart-1: oklch(0.488 0.243 264.376);
-	--chart-2: oklch(0.696 0.17 162.48);
-	--chart-3: oklch(0.769 0.188 70.08);
-	--chart-4: oklch(0.627 0.265 303.9);
-	--chart-5: oklch(0.645 0.246 16.439);
-	--sidebar: oklch(0.205 0 0);
-	--sidebar-foreground: oklch(0.985 0 0);
-	--sidebar-primary: oklch(0.488 0.243 264.376);
-	--sidebar-primary-foreground: oklch(0.985 0 0);
-	--sidebar-accent: oklch(0.269 0 0);
-	--sidebar-accent-foreground: oklch(0.985 0 0);
-	--sidebar-border: oklch(1 0 0 / 10%);
-	--sidebar-ring: oklch(0.556 0 0);
-	--code-background: oklch(0.225 0 0);
-	--code-foreground: oklch(0.875 0 0);
-	/* sky-400 */
-	--highlight: oklch(74.6% 0.16 232.661);
-}
-
 @theme inline {
-	--radius-sm: calc(var(--radius) - 4px);
-	--radius-md: calc(var(--radius) - 2px);
-	--radius-lg: var(--radius);
-	--radius-xl: calc(var(--radius) + 4px);
-	--color-background: var(--background);
-	--color-foreground: var(--foreground);
-	--color-card: var(--card);
-	--color-card-foreground: var(--card-foreground);
-	--font-sans:
-		-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen-Sans, Ubuntu, Cantarell,
-		'Helvetica Neue', sans-serif;
-	--font-mono:
-		'Geist Mono', ui-monospace, SFMono-Regular, 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono',
-		Consolas, 'Liberation Mono', Menlo, monospace;
-	--color-sidebar-ring: var(--sidebar-ring);
-	--color-sidebar-border: var(--sidebar-border);
-	--color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-	--color-sidebar-accent: var(--sidebar-accent);
-	--color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-	--color-sidebar-primary: var(--sidebar-primary);
-	--color-sidebar-foreground: var(--sidebar-foreground);
-	--color-sidebar: var(--sidebar);
-	--color-chart-5: var(--chart-5);
-	--color-chart-4: var(--chart-4);
-	--color-chart-3: var(--chart-3);
-	--color-chart-2: var(--chart-2);
-	--color-chart-1: var(--chart-1);
-	--color-ring: var(--ring);
-	--color-input: var(--input);
-	--color-border: var(--border);
-	--color-destructive: var(--destructive);
-	--color-accent-foreground: var(--accent-foreground);
-	--color-accent: var(--accent);
-	--color-highlight: var(--highlight);
-	--color-muted-foreground: var(--muted-foreground);
-	--color-muted: var(--muted);
-	--color-secondary-foreground: var(--secondary-foreground);
-	--color-secondary: var(--secondary);
-	--color-primary-foreground: var(--primary-foreground);
-	--color-primary: var(--primary);
-	--color-popover-foreground: var(--popover-foreground);
-	--color-popover: var(--popover);
 	--radius-2xl: calc(var(--radius) * 1.8);
 	--radius-3xl: calc(var(--radius) * 2.2);
 	--radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* Site cards: Llama UI's card surface with a stronger edge. Tiles sit inside
+   them; in dark, a muted fill since the lifted surface glares. */
+:root {
+	--site-edge: oklch(0.86 0.007 250);
+	--site-line: var(--cool-gray-200);
+	--site-card: color-mix(in oklab, var(--surface-muted) 30%, transparent);
+	--site-tile: var(--surface-lifted);
+}
+
+.dark {
+	--site-edge: var(--white-a18);
+	--site-line: var(--white-a12);
+	--site-card: color-mix(in oklab, var(--surface-muted) 30%, transparent);
+	--site-tile: color-mix(in oklab, var(--surface-muted) 60%, transparent);
+}
+
+@utility site-card {
+	@apply card-surface;
+	--glass-background: var(--site-card);
+	--glass-edge: var(--site-edge);
+}
+
+@utility site-tile {
+	border: 1px solid var(--site-line);
+	background-color: var(--site-tile);
+	box-shadow: var(--elevation-control);
+}
+
+/* Entrance animations, staggered by `--unveil-step`. Plain CSS so they run
+   from the first paint; skipped after client-side navigation. */
+:root {
+	--unveil-duration: 700ms;
+	--unveil-stagger: 50ms;
+	--unveil-distance: 0.75rem;
+	--unveil-open: scale(0.96);
+}
+
+:root[data-navigated] {
+	--unveil-duration: 0ms;
+	--unveil-stagger: 0ms;
+}
+
+/* Set by a press during the entrance, or with the above (app.html): fade the
+   rest in at once. */
+:root[data-unveil-skipped] {
+	--unveil-stagger: 0ms;
+}
+
+:root[data-unveil-skipped] * {
+	--unveil-transform: none;
+}
+
+/* `backwards`, not `both`: the keyframes only set the start, so nothing is
+   held once an entrance ends, and the element leaves its compositing layer
+   (WebKit could flash held layers when a later animation started). */
+@utility unveil {
+	animation: unveil var(--unveil-duration) var(--ease-out-quint)
+		calc(var(--unveil-step, 0) * var(--unveil-stagger)) backwards;
+
+	@media (prefers-reduced-motion: reduce) {
+		animation-name: unveil-fade;
+	}
+}
+
+@utility unveil-fade {
+	animation: unveil-fade var(--unveil-duration) var(--ease-out-quint)
+		calc(var(--unveil-step, 0) * var(--unveil-stagger)) backwards;
+}
+
+@keyframes unveil {
+	from {
+		transform: var(--unveil-transform, translateY(var(--unveil-distance)));
+		opacity: 0;
+	}
+}
+
+@keyframes unveil-fade {
+	from {
+		opacity: 0;
+	}
+}
+
+/* Client-side navigation: the old page fades out quickly, the new one in at
+   the entrance's pace. */
+:root {
+	--route-fade-out: 150ms;
+	--route-fade-in: 500ms;
+}
+
+::view-transition-old(root) {
+	animation: route-fade-out var(--route-fade-out) var(--ease-out-quint) both;
+}
+
+::view-transition-new(root) {
+	animation: unveil-fade var(--route-fade-in) var(--ease-out-quint) var(--route-fade-out) both;
+}
+
+@keyframes route-fade-out {
+	to {
+		opacity: 0;
+	}
+}
+
+/* A glow running down a 1px wire, then a rest; --wire-delay staggers wires. */
+@utility wire-glow {
+	@media (prefers-reduced-motion: no-preference) {
+		background-image: linear-gradient(transparent, var(--fill-info), transparent);
+		background-repeat: no-repeat;
+		background-size: 100% 60%;
+		animation: wire-glow 3s ease-in-out var(--wire-delay, 0ms) infinite;
+	}
+}
+
+/* With a 60% glow, -150% and 250% put it just above and just below. */
+@keyframes wire-glow {
+	from {
+		background-position: 0 -150%;
+	}
+
+	50%,
+	to {
+		background-position: 0 250%;
+	}
+}
+
+@utility figure-kicker {
+	color: var(--fg-muted);
+	font-family: var(--font-mono);
+	font-size: 11px;
+	font-weight: 500;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+/* A numbered marker, shared by the menu and the callouts so the two
+   visibly refer to each other. In the text color rather than a hue:
+   the sky is already blue, and blue is taken inside the menu (the
+   link, the loaded model), so a colored marker either clashes or
+   reads as part of the app. Near-black stands out on both the sky
+   and the menu and reads as an annotation. */
+@utility step-marker {
+	@apply flex size-6 shrink-0 items-center justify-center rounded-full bg-foreground text-[13px] font-semibold text-background;
+}
+
+@utility inline-code {
+	border-radius: 0.375rem;
+	background-color: var(--surface-muted);
+	padding: 0.125rem 0.375rem;
+	font-family: var(--font-mono);
+	font-size: 0.875em;
+	white-space: nowrap;
 }
 
 @layer base {
